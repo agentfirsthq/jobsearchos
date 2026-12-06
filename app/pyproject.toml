@@ -1,0 +1,32 @@
+[project]
+name = "jobsearchos"
+version = "0.1.0"
+description = "Self-hosted job search you can hand to an AI agent: find, match, apply, track."
+license = "MIT"
+requires-python = ">=3.13"
+dependencies = ["jso-core", "jso-match", "jso-hunt", "jobtrawl @ git+https://github.com/agentfirsthq/jobtrawl@37f5f0370a95843d9f2bbf8c48a0a1051ca42c4d"]
+
+[project.scripts]
+jso = "jobsearchos.cli:main"
+
+[tool.uv.sources]
+jso-core = { workspace = true }
+jso-match = { workspace = true }
+jso-hunt = { workspace = true }
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/jobsearchos"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"../config/config.example.yaml" = "jobsearchos/examples/config.example.yaml"
+"../config/trawl.example.yaml" = "jobsearchos/examples/trawl.example.yaml"
+"../config/profile.example.yaml" = "jobsearchos/examples/profile.example.yaml"
+"../config/profile.example.md" = "jobsearchos/examples/profile.example.md"
+"../config/resume.example.md" = "jobsearchos/examples/resume.example.md"
+
+[tool.hatch.metadata]
+allow-direct-references = true

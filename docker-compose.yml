@@ -1,0 +1,13 @@
+services:
+  jobsearchos:
+    build: .
+    image: jobsearchos
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - ./data:/app/data
+      - ./config:/app/config
+    ports:
+      - "127.0.0.1:8790:8790"
+    restart: unless-stopped

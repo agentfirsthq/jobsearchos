@@ -1,0 +1,20 @@
+data_dir: data                     # db, documents, browser profile
+db_file: jobsearch.db
+trawl:
+  config: config/trawl.yaml        # passed to `jobtrawl collect --config`; example: config/trawl.example.yaml
+  every_hours: 6
+  heuristic_score: true            # run `jobtrawl score --mode heuristic` after collect
+match:
+  prefilter_min: 60                # jobtrawl heuristic score (0-100) needed before an LLM call
+  per_run: 50                      # max LLM evaluations after one trawl run
+  auto_evaluate: true
+hunt:
+  follow_up_days: 7
+  ghost_after_days: 21
+  auto_prep: true                  # build a prep pack on interview/final
+digest:
+  hour_utc: 7
+  telegram: true                   # needs TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID, same as jobtrawl
+server:
+  host: 127.0.0.1
+  port: 8790

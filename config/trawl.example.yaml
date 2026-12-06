@@ -1,0 +1,135 @@
+sources:
+  remoteok: true
+  remotive: true
+  hn: true
+  himalayas: true
+  jobicy: true
+  arbeitnow: true
+  weworkremotely: true
+  ats: true
+  telegram: true
+  justjoin: true
+  rocketjobs: true
+  nofluffjobs: true
+  bulldogjob: true
+  theprotocol: true
+  jobtech: true
+  wttj: true
+  jobspy: false        # needs pip install "jobtrawl[jobspy]"
+  stepstone: true
+  remotevibe: true
+  vibehackers: true
+  hirify: true
+  workable_search: true
+  jobgether: true
+  arc: true
+  workingnomads: true
+  fourdayweek: true
+  remoteyeah: true
+  jobspresso: true
+
+# Remote search scope for the boards that filter server-side (Workable,
+# Jobgether, Arc, 4dayweek). country: where you live, as a country name
+# (e.g. Poland); leave it empty to get every remote job regardless of country.
+remote:
+  country:
+  keywords: [software engineer, developer, machine learning]
+# Outbound proxy for every collector (http://, https:// or socks5://).
+# The JOBTRAWL_PROXY env var or `jobtrawl collect --proxy` works too.
+# proxy: http://user:pass@proxy.example.com:8080
+
+# Company career boards, read straight from the ATS API. A board is the
+# company's slug on that platform; `jobtrawl ats find "Company"` guesses it and
+# `jobtrawl ats verify` checks every board below.
+# An entry may also be {board: <slug>, search: <keywords>} to narrow big boards.
+# `jobtrawl ats import remoteintech` (or a file of careers URLs / company
+# names) writes a boards file in this same shape; list it in ats_files.
+# ats_files: [config/ats_boards.yaml]
+ats:
+  greenhouse: [anthropic]
+  lever: [spotify]
+  ashby: [openai]
+  workable: [huggingface]
+  recruitee: [bunq]
+  personio: [1komma5grad]
+  teamtailor: [polestar]        # a custom career domain also works, e.g. careers.example.com
+  breezy: [breezy]
+  rippling: [rippling]
+  smartrecruiters:
+    - { board: BoschGroup, search: software }
+  workday:                      # the career site URL, as opened in a browser
+    - https://salesforce.wd12.myworkdayjobs.com/External_Career_Site
+telegram:
+  channels_file: ./config/telegram_channels.txt
+
+# JobSpy: queries LinkedIn / Indeed / Glassdoor / Google.
+# Each search is one (term, location, country) combination. Default = Indeed only
+# (most reliable, no rate-limits). Add "sites: [linkedin, glassdoor]" to widen.
+# Edit `searches` to match the markets / titles you care about.
+jobspy:
+  results_per: 25
+  hours_old: 168
+  searches:
+    - { term: "ai engineer",      location: "remote",         country: "USA" }
+    - { term: "machine learning", location: "United Kingdom", country: "UK" }
+    - { term: "ml engineer",      location: "Germany",        country: "Germany" }
+    - { term: "ai engineer",      location: "Netherlands",    country: "Netherlands" }
+
+# StepStone (DACH leader) — server-rendered, we scrape embedded JSON.
+stepstone:
+  pages: 2
+  searches:
+    - machine-learning
+    - ai-engineer
+    - data-engineer
+filter:
+  # ISO-639-1 codes of languages to keep. Empty list = keep all.
+  # Defaults to English + Russian. Add 'pl', 'de', etc. to widen.
+  keep_languages: [en, ru]
+  dev_only: true        # drop non-dev roles (designers, QA, sales, HR, legal, etc.)
+  max_age_days: 30      # drop postings older than N days (NULL posted_at falls back to scraped_at, never stale on first run)
+  ai_keywords:
+  - ai
+  - artificial intelligence
+  - machine learning
+  - ml engineer
+  - llm
+  - genai
+  - nlp
+  - deep learning
+  - pytorch
+  - tensorflow
+  - rag
+  - mlops
+  remote_keywords:
+  - remote
+  - anywhere
+  - distributed
+  - work from home
+  - wfh
+lookback_days: 14
+limits:
+  # Detail (description) fetches per source per run. Only rows that are new
+  # to the DB are fetched, so this is a burst cap, not a steady-state cost.
+  detail_max_per_source: 150
+  ats_max_per_board: 200   # jobs per ATS board per run (paged APIs: SmartRecruiters, Workday)
+  remoteok_pages: 1
+  remotive_max: 200
+  hn_max_comments: 400
+  himalayas_max: 100
+  jobicy_max: 50
+  wwr_feeds:
+  - programming
+  - devops
+  justjoin_max: 200
+  rocketjobs_max: 200
+  nofluffjobs_max: 200
+  bulldogjob_pages: 3
+  workable_search_max: 200
+  jobgether_max: 200
+  arc_max: 200
+  workingnomads_max: 200
+  fourdayweek_max: 200
+  theprotocol_max: 200
+  jobtech_max: 200
+  wttj_max: 200

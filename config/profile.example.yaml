@@ -1,0 +1,33 @@
+filters:
+  roles:
+    - backend engineer
+    - platform engineer
+    - software engineer
+  exclude_titles:
+    - intern
+    - junior
+    - sales engineer
+  countries:
+    - Germany
+    - Netherlands
+    - Portugal
+  remote:
+    - fully_remote
+    - hybrid
+  min_salary: 85000
+  min_salary_currency: EUR
+  languages:
+    - en
+    - de
+  stop_companies:
+    - acme corp
+    - umbrella staffing
+
+contact:
+  name: Ada Nordmann
+  email: ada.nordmann@example.com
+  phone: +49 30 1234 5678
+  location: Berlin, Germany
+  linkedin: linkedin.com/in/adanordmann
+  github: github.com/adanordmann
+  website: https://adanordmann.example.com

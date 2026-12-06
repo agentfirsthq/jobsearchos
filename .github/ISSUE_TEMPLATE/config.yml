@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Job source or detector
+    url: https://github.com/agentfirsthq/jobtrawl/issues
+    about: Collection lives in jobtrawl. Report missing boards and broken sources there.
+  - name: Security vulnerability
+    url: https://github.com/agentfirsthq/jobsearchos/security/advisories/new
+    about: Report privately, not in a public issue.

@@ -1,0 +1,18 @@
+[project]
+name = "jso-hunt"
+version = "0.1.0"
+requires-python = ">=3.13"
+dependencies = ["jso-core"]
+
+[project.optional-dependencies]
+apply = ["playwright>=1.48"]
+
+[tool.uv.sources]
+jso-core = { workspace = true }
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/jso_hunt"]

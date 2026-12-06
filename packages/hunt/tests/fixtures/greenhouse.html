@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Apply</title></head>
+<body>
+  <h1>Backend Engineer</h1>
+  <form id="application_form">
+    <label for="first_name">First name</label>
+    <input id="first_name" name="first_name" required>
+    <label for="last_name">Last name</label>
+    <input id="last_name" name="last_name" required>
+    <label for="email">Email</label>
+    <input id="email" name="email" type="email" required>
+    <label for="phone">Phone</label>
+    <input id="phone" name="phone" type="tel">
+    <label for="location">Location</label>
+    <input id="location" name="location">
+    <label for="linkedin">LinkedIn</label>
+    <input id="linkedin" name="job_application[urls][LinkedIn]">
+    <label for="github">GitHub</label>
+    <input id="github" name="job_application[urls][GitHub]">
+    <label for="website">Website</label>
+    <input id="website" name="job_application[urls][Website]">
+    <label for="resume">Resume</label>
+    <input id="resume" name="resume" type="file" required>
+    <label for="cover_letter_text">Cover letter</label>
+    <textarea id="cover_letter_text" name="cover_letter_text"></textarea>
+    <button type="submit">Submit application</button>
+  </form>
+  <script>
+    setTimeout(function () {
+      var note = document.createElement("p");
+      note.textContent = "Thank you for applying";
+      document.body.appendChild(note);
+    }, 1000);
+  </script>
+</body>
+</html>

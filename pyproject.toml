@@ -1,0 +1,27 @@
+[project]
+name = "jobsearchos-workspace"
+version = "0.0.0"
+requires-python = ">=3.13"
+dependencies = ["jso-core", "jso-match", "jso-hunt", "jobsearchos"]
+
+[tool.uv.workspace]
+members = ["packages/core", "packages/match", "packages/hunt", "app"]
+
+[tool.uv.sources]
+jso-core = { workspace = true }
+jso-match = { workspace = true }
+jso-hunt = { workspace = true }
+jobsearchos = { workspace = true }
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.8"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py313"
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.pytest.ini_options]
+testpaths = ["packages/core/tests", "packages/match/tests", "packages/hunt/tests", "app/tests"]
+addopts = "--import-mode=importlib"
