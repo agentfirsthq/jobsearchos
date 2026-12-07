@@ -1,4 +1,4 @@
-import { JobsStrip } from "./Strips";
+import { JobsSummary } from "./Strips";
 import { invalidate, send } from "../api";
 import { ghostLabels, relative, salary } from "../format";
 import { dismissToast, toast } from "../store";
@@ -198,6 +198,14 @@ const jobsDef: ObjectDef<JobRow> = {
       presets: ["50", "60", "70", "80"].map((value) => ({ value, label: `${value}+` })),
     },
   ],
+  quick: [
+    { key: "min_score", value: "70", label: "Score 70+" },
+    { key: "remote", value: "fully_remote", label: "Fully remote" },
+    { key: "days", value: "7", label: "7 days" },
+    { key: "new_only", value: "true", label: "New" },
+    { key: "hide_ghost", value: "true", label: "Hide ghosts" },
+  ],
+  summary: () => <JobsSummary />,
   sorts: [
     { id: "relevance", label: "Best match" },
     { id: "new", label: "Newest" },
@@ -249,7 +257,6 @@ const jobsDef: ObjectDef<JobRow> = {
 export function Jobs() {
   return (
     <div className="objpage">
-      <JobsStrip />
       <View def={jobsDef} />
     </div>
   );

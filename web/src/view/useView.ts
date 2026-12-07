@@ -52,6 +52,9 @@ export type ObjectDef<R> = {
   sorts: { id: string; label: string }[];
   board?: BoardDef<R>;
   bulk?: BulkAction<R>[];
+  // One-click filters shown as toggles next to search; each sets `key` to `value`.
+  quick?: { key: string; value: string; label: string }[];
+  summary?: () => ReactNode;
 };
 
 export type ViewSettings = {

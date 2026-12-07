@@ -18,42 +18,32 @@ function runBars(runs: SourcesResponse["runs"]) {
   }));
 }
 
-export function JobsStrip() {
+// Verdict counts for the Jobs toolbar; Shortlist links to its own list.
+export function JobsSummary() {
   const insights = useGet<Insights>("/api/insights");
-  const jobs = insights.data?.jobs;
-  if (!jobs) return null;
-  const v = jobs.verdicts;
+  const v = insights.data?.jobs.verdicts;
+  if (!v) return null;
+  const items: { key: string; label: string; count: number; tone: string; href?: () => void }[] = [
+    { key: "shortlist", label: "Shortlist", count: v.shortlist, tone: "green", href: () => go({ object: "shortlist", filters: {}, view: undefined, open: undefined }) },
+    { key: "later", label: "Later", count: v.later, tone: "amber" },
+    { key: "reject", label: "Reject", count: v.reject, tone: "red" },
+    { key: "unrated", label: "Unrated", count: v.unrated, tone: "muted" },
+  ];
   return (
-    <div className="strip">
-      <Card title="Engine score" sub="Open jobs by prefilter score · click a bar to filter">
-        <Big value={jobs.total_open.toLocaleString("en-GB")} unit="open">
-          <Pill tone="green">{jobs.buckets.filter((b) => b.from >= 70).reduce((s, b) => s + b.count, 0)} score 70+</Pill>
-        </Big>
-        <Bars
-          height={84}
-          solid={(i) => i >= 7}
-          bars={jobs.buckets.map((b) => ({
-            label: String(b.from),
-            parts: [
-              { value: b.shortlist, tone: "green" },
-              { value: Math.max(0, b.count - b.shortlist - b.reject), tone: "blue" },
-              { value: b.reject, tone: "muted" },
-            ],
-            title: `${b.from}–${b.to}: ${b.count} jobs, ${b.shortlist} shortlisted, ${b.reject} rejected`,
-          }))}
-          onPick={(bar) => go({ filters: { min_score: bar.label }, view: undefined })}
-        />
-      </Card>
-      <Card title="Match verdicts" sub={`${jobs.scored.toLocaleString("en-GB")} evaluated`}>
-        <HBars
-          rows={[
-            { label: "Shortlist", value: v.shortlist, tone: "green", onClick: () => go({ object: "shortlist", view: undefined, filters: {} }) },
-            { label: "Later", value: v.later, tone: "blue", faded: true },
-            { label: "Reject", value: v.reject, tone: "muted", faded: true },
-            { label: "Not rated", value: v.unrated, tone: "muted", faded: true },
-          ]}
-        />
-      </Card>
+    <div className="vsummary" aria-label="Match verdicts">
+      {items.map((item) =>
+        item.href ? (
+          <button key={item.key} type="button" className="vsum vsum-link" onClick={item.href} title="Open shortlist">
+            <i className={`dot dot-${item.tone}`} />
+            {item.label} <b>{item.count.toLocaleString("en-GB")}</b>
+          </button>
+        ) : (
+          <span key={item.key} className="vsum">
+            <i className={`dot dot-${item.tone}`} />
+            {item.label} <b>{item.count.toLocaleString("en-GB")}</b>
+          </span>
+        ),
+      )}
     </div>
   );
 }

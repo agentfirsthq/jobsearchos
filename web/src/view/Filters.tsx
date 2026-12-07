@@ -82,10 +82,12 @@ function valueLabel(def: FilterDef, value: string): string {
 export function FilterBar({
   defs,
   values,
+  quick = [],
   onChange,
 }: {
   defs: FilterDef[];
   values: Record<string, string>;
+  quick?: { key: string; value: string; label: string }[];
   onChange(key: string, value: string): void;
 }) {
   const [editing, setEditing] = useState<string | null>(null);
@@ -94,7 +96,8 @@ export function FilterBar({
     defs.find((def) => def.type === "text" && def.key === "q") ??
     defs.find((def) => def.type === "text");
   const rest = defs.filter((def) => def.key !== search?.key);
-  const active = rest.filter((def) => (values[def.key] ?? "") !== "");
+  const isQuick = (key: string) => quick.some((item) => item.key === key && item.value === values[key]);
+  const active = rest.filter((def) => (values[def.key] ?? "") !== "" && !isQuick(def.key));
 
   return (
     <div className="filters">
@@ -111,6 +114,20 @@ export function FilterBar({
           />
         </label>
       ) : null}
+      {quick.map((item) => {
+        const on = values[item.key] === item.value;
+        return (
+          <button
+            key={`${item.key}=${item.value}`}
+            type="button"
+            className={`qpill${on ? " on" : ""}`}
+            aria-pressed={on}
+            onClick={() => onChange(item.key, on ? "" : item.value)}
+          >
+            {item.label}
+          </button>
+        );
+      })}
       {active.map((def) => {
         const value = values[def.key];
         const onlyLabel = def.type === "bool" && value === "true";

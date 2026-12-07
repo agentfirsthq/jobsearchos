@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useGet } from "../api";
 import { go, useRoute } from "../route";
 import { ghostLabels, titleCase } from "../format";
@@ -68,6 +68,11 @@ export function Panel({ open }: { open: { kind: OpenKind; id: string } }) {
     { company: open.id, limit: 200 },
   );
   const list = loadedList.use((value) => value);
+  const [full, setFull] = useState(() => localStorage.getItem("jso.panel.full") === "1");
+  const toggleFull = () => {
+    localStorage.setItem("jso.panel.full", full ? "0" : "1");
+    setFull(!full);
+  };
 
   const jobDetail = jobGet.data;
   const applicationDetail = applicationGet.data;
@@ -153,7 +158,7 @@ export function Panel({ open }: { open: { kind: OpenKind; id: string } }) {
   const linkedContacts = applicationDetail?.contacts ?? [];
 
   return (
-    <aside className="panel" role="dialog" aria-modal="false" aria-label={`${titleCase(open.kind)} details`}>
+    <aside className={`panel${full ? " panel-full" : ""}`} role="dialog" aria-modal="false" aria-label={`${titleCase(open.kind)} details`}>
       <div className="panel-head">
         <div className="panel-head-row">
           <span className="muted">{titleCase(open.kind)}</span>
@@ -177,6 +182,16 @@ export function Panel({ open }: { open: { kind: OpenKind; id: string } }) {
               title="Next (↓)"
             >
               <Icon name="chevron-down" size={16} />
+            </button>
+            <button
+              type="button"
+              className="panel-arrow"
+              onClick={toggleFull}
+              aria-pressed={full}
+              aria-label={full ? "Exit full screen" : "Full screen"}
+              title={full ? "Exit full screen" : "Full screen"}
+            >
+              <Icon name={full ? "minimize" : "maximize"} size={15} />
             </button>
             <button type="button" className="panel-close" onClick={close} aria-label="Close panel">
               <Icon name="close" size={14} />

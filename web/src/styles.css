@@ -463,6 +463,20 @@ kbd {
   min-height: 0;
 }
 
+/* Overlays the whole window, including the docked layout on wide screens. */
+.panel.panel-full {
+  position: fixed;
+  inset: 0;
+  width: auto;
+  border-left: 0;
+  z-index: 40;
+}
+
+.panel-full .panel-head,
+.panel-full .panel-body {
+  padding-inline: max(20px, calc((100% - 880px) / 2));
+}
+
 /* command menu */
 .cmdk-bg {
   position: fixed;
@@ -585,13 +599,107 @@ kbd {
   position: relative;
   z-index: 5;
   display: flex;
+  flex-direction: column;
+  border-bottom: 1px solid var(--line);
+  flex: none;
+}
+
+.vbar-row {
+  display: flex;
   align-items: center;
   gap: 6px;
   flex-wrap: wrap;
   padding: 6px 12px;
-  border-bottom: 1px solid var(--line);
+}
+
+.vbar-row + .vbar-row {
+  border-top: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.vbar-end {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.qpill {
+  height: 26px;
+  padding: 0 9px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--panel);
+  color: var(--muted);
+  cursor: pointer;
+  white-space: nowrap;
+  font-size: var(--fs-xs);
+}
+
+.qpill:hover {
+  color: var(--text);
+  border-color: var(--muted);
+}
+
+.qpill.on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.vsummary {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-right: 4px;
+  padding-right: 6px;
+  border-right: 1px solid var(--line);
+}
+
+.vsummary + .vcount {
+  margin-left: 0;
+}
+
+.vsum {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 5px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  white-space: nowrap;
+  border-radius: var(--r);
+}
+
+.vsum b {
+  color: var(--text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.vsum-link {
+  cursor: pointer;
+}
+
+.vsum-link:hover {
+  background: var(--hover);
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--muted);
   flex: none;
 }
+
+.dot-green { background: var(--green); }
+.dot-amber { background: var(--amber); }
+.dot-red { background: var(--red); }
+.dot-muted { background: var(--line); }
 
 .vtabs {
   display: flex;
@@ -618,7 +726,8 @@ kbd {
 .vtab.on {
   background: var(--hover);
   color: var(--text);
-  font-weight: 500;
+  font-weight: 600;
+  box-shadow: inset 0 -2px 0 var(--accent);
 }
 
 .vtoggle {
@@ -668,6 +777,7 @@ kbd {
 
 .vcount {
   margin-left: auto;
+  font-variant-numeric: tabular-nums;
   padding: 0 4px;
   color: var(--muted);
   white-space: nowrap;
@@ -1911,7 +2021,7 @@ kbd {
 }
 
 .fsearch input {
-  width: 150px;
+  width: 160px;
   border: 0;
   padding: 0;
   background: transparent;

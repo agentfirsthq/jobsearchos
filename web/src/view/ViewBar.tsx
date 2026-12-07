@@ -81,94 +81,101 @@ export function ViewBar<R>({
 
   return (
     <div className="vbar">
-      <div className="vtabs" role="tablist" aria-label="Views">
-        {views.map((view) => (
-          <button
-            key={view.id}
-            type="button"
-            role="tab"
-            aria-selected={view.id === viewId}
-            className={`vtab${view.id === viewId ? " on" : ""}`}
-            onClick={() => onSelectView(view.id)}
-          >
-            {view.name}
-          </button>
-        ))}
-        <button type="button" className="vtab vadd" onClick={() => setForm("create")}>
-          + view
-        </button>
-      </div>
-
-      {form === "create" ? nameForm("New view name") : null}
-
-      {def.board ? (
-        <div className="vtoggle" role="group" aria-label="Layout">
-          <button
-            type="button"
-            className={settings.mode === "table" ? "on" : ""}
-            aria-pressed={settings.mode === "table"}
-            onClick={() => onMode("table")}
-          >
-            Table
-          </button>
-          <button
-            type="button"
-            className={settings.mode === "board" ? "on" : ""}
-            aria-pressed={settings.mode === "board"}
-            onClick={() => onMode("board")}
-          >
-            Board
+      <div className="vbar-row">
+        <div className="vtabs" role="tablist" aria-label="Views">
+          {views.map((view) => (
+            <button
+              key={view.id}
+              type="button"
+              role="tab"
+              aria-selected={view.id === viewId}
+              className={`vtab${view.id === viewId ? " on" : ""}`}
+              onClick={() => onSelectView(view.id)}
+            >
+              {view.name}
+            </button>
+          ))}
+          <button type="button" className="vtab vadd" onClick={() => setForm("create")}>
+            + view
           </button>
         </div>
-      ) : null}
 
-      <FilterBar defs={def.filters} values={settings.filters} onChange={onFilter} />
+        {form === "create" ? nameForm("New view name") : null}
 
-      {def.sorts.length > 0 ? (
-        <Menu label={`Sort: ${sortLabel}`} active={settings.sort !== def.sorts[0]?.id}>
-          {(close) =>
-            def.sorts.map((sort) => (
-              <button
-                key={sort.id}
-                type="button"
-                className={`menu-item${sort.id === settings.sort ? " on" : ""}`}
-                onClick={() => {
-                  onSort(sort.id);
-                  close();
-                }}
-              >
-                {sort.label}
-              </button>
-            ))
-          }
-        </Menu>
-      ) : null}
+        {def.summary ? def.summary() : null}
+        <span className="vcount">{total.toLocaleString("en-GB")} rows</span>
 
-      <Menu label="Columns">
-        {() => (
-          <ColumnMenu
-            columns={def.columns.map((column) => ({ id: column.id, label: column.label }))}
-            selected={settings.columns}
-            onChange={onColumns}
-          />
-        )}
-      </Menu>
+        {def.board ? (
+          <div className="vtoggle" role="group" aria-label="Layout">
+            <button
+              type="button"
+              className={settings.mode === "table" ? "on" : ""}
+              aria-pressed={settings.mode === "table"}
+              onClick={() => onMode("table")}
+            >
+              Table
+            </button>
+            <button
+              type="button"
+              className={settings.mode === "board" ? "on" : ""}
+              aria-pressed={settings.mode === "board"}
+              onClick={() => onMode("board")}
+            >
+              Board
+            </button>
+          </div>
+        ) : null}
 
-      <span className="vcount">{total.toLocaleString("en-GB")} rows</span>
+        {dirty ? (
+          builtin ? (
+            <button type="button" className="btn btn-primary" disabled={saving} onClick={() => setForm("copy")}>
+              Save as new
+            </button>
+          ) : (
+            <button type="button" className="btn btn-primary" disabled={saving} onClick={onSave}>
+              Save
+            </button>
+          )
+        ) : null}
 
-      {dirty ? (
-        builtin ? (
-          <button type="button" className="btn btn-primary" disabled={saving} onClick={() => setForm("copy")}>
-            Save as new
-          </button>
-        ) : (
-          <button type="button" className="btn btn-primary" disabled={saving} onClick={onSave}>
-            Save
-          </button>
-        )
-      ) : null}
+        {form === "copy" && dirty ? nameForm("New view name") : null}
+      </div>
 
-      {form === "copy" && dirty ? nameForm("New view name") : null}
+      <div className="vbar-row">
+        <FilterBar defs={def.filters} values={settings.filters} quick={def.quick} onChange={onFilter} />
+
+        <div className="vbar-end">
+          {def.sorts.length > 0 ? (
+            <Menu label={`Sort: ${sortLabel}`} active={settings.sort !== def.sorts[0]?.id}>
+              {(close) =>
+                def.sorts.map((sort) => (
+                  <button
+                    key={sort.id}
+                    type="button"
+                    className={`menu-item${sort.id === settings.sort ? " on" : ""}`}
+                    onClick={() => {
+                      onSort(sort.id);
+                      close();
+                    }}
+                  >
+                    {sort.label}
+                  </button>
+                ))
+              }
+            </Menu>
+          ) : null}
+
+          <Menu label="Columns">
+            {() => (
+              <ColumnMenu
+                columns={def.columns.map((column) => ({ id: column.id, label: column.label }))}
+                selected={settings.columns}
+                onChange={onColumns}
+              />
+            )}
+          </Menu>
+        </div>
+      </div>
     </div>
   );
 }
