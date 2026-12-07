@@ -121,15 +121,23 @@ def _contact_line(contact: Contact) -> str:
             continue
         value = getattr(contact, field.name)
         if value:
-            parts.append(_escape(value))
+            # box keeps each item on one line, so a URL never splits across lines.
+            parts.append(f"#box[{_escape(value)}]")
     return " · ".join(parts)
 
 
 def _document_body(body: str, kind: Kind, contact: Contact) -> str:
     line = _contact_line(contact)
-    if not line:
-        return body
-    if kind == "resume" and body.startswith("#name["):
-        first, _, rest = body.partition("\n")
-        return f"{first}\n\n{line}\n\n{rest.lstrip(chr(10))}"
-    return f"{line}\n\n{body}"
+    if kind != "resume" or not body.startswith("#name["):
+        return f"{line}\n\n{body}" if line else body
+    first, _, rest = body.partition("\n")
+    rest = rest.lstrip("\n")
+    head = [first]
+    # A plain line right after the name is the target-role headline; it stays above the contacts.
+    next_line, _, after = rest.partition("\n")
+    if next_line and not next_line.startswith(("#", "- ")):
+        head.append(f"#headline[{next_line}]")
+        rest = after.lstrip("\n")
+    if line:
+        head.append(line)
+    return "\n\n".join([*head, rest])
