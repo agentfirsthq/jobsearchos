@@ -22,6 +22,7 @@ _FILTER_FIELDS = frozenset(
         "min_salary_currency",
         "languages",
         "stop_companies",
+        "cities",
     }
 )
 
@@ -38,6 +39,7 @@ class Filters:
     min_salary_currency: str = "EUR"
     languages: tuple[str, ...] = ()
     stop_companies: tuple[str, ...] = ()
+    cities: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -92,7 +94,11 @@ class Profile:
 
 
 def _canonical_filters(filters: Filters) -> str:
-    return yaml.safe_dump(_plain(asdict(filters)), sort_keys=True)
+    data = asdict(filters)
+    # An unset filter stays out of the hash so existing evaluations are not marked stale.
+    if not data["cities"]:
+        del data["cities"]
+    return yaml.safe_dump(_plain(data), sort_keys=True)
 
 
 def _plain(value: Any) -> Any:
@@ -147,6 +153,7 @@ def _parse_filters(data: dict) -> Filters:
         min_salary_currency=currency,
         languages=_string_tuple(data.get("languages"), name="languages"),
         stop_companies=_lower_tuple(data.get("stop_companies"), name="stop_companies"),
+        cities=_string_tuple(data.get("cities"), name="cities"),
     )
 
 

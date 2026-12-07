@@ -24,6 +24,7 @@ type FilterDraft = {
   roles: string;
   excludeTitles: string;
   countries: string;
+  cities: string;
   remote: RemoteType[];
   minSalary: string;
   minSalaryCurrency: string;
@@ -68,6 +69,7 @@ function filtersOf(value: Record<string, unknown>): ProfileFilters {
     roles: strings(value.roles),
     exclude_titles: strings(value.exclude_titles),
     countries: strings(value.countries),
+    cities: strings(value.cities),
     remote,
     min_salary: typeof value.min_salary === "number" ? value.min_salary : null,
     min_salary_currency: text(value.min_salary_currency, "EUR"),
@@ -97,6 +99,7 @@ function draftOf(profile: ProfileData): Draft {
       roles: filters.roles.join(", "),
       excludeTitles: filters.exclude_titles.join(", "),
       countries: filters.countries.join(", "),
+      cities: filters.cities.join(", "),
       remote: filters.remote,
       minSalary: filters.min_salary === null ? "" : String(filters.min_salary),
       minSalaryCurrency: filters.min_salary_currency,
@@ -192,6 +195,7 @@ export function Profile() {
       roles: list(draft.filters.roles),
       exclude_titles: list(draft.filters.excludeTitles),
       countries: list(draft.filters.countries),
+      cities: list(draft.filters.cities),
       remote: draft.filters.remote,
       min_salary: salary === "" || Number.isNaN(Number(salary)) ? null : Number(salary),
       min_salary_currency: draft.filters.minSalaryCurrency,
@@ -305,6 +309,14 @@ export function Profile() {
                     value={draft.filters.countries}
                     placeholder="Germany, Netherlands"
                     onChange={(event) => setFilter("countries", event.target.value)}
+                  />
+                </label>
+                <label>
+                  Cities for office or hybrid roles
+                  <input
+                    value={draft.filters.cities}
+                    placeholder="Berlin, Amsterdam"
+                    onChange={(event) => setFilter("cities", event.target.value)}
                   />
                 </label>
                 <label>

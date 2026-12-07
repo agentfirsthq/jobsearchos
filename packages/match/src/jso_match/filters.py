@@ -36,6 +36,11 @@ def check(job: JobRecord, filters: Filters) -> list[str]:
     ):
         failed.append("country")
 
+    cities = [item.casefold().strip() for item in filters.cities if item.strip()]
+    location = (job.location or "").casefold()
+    if cities and job.remote_type != "fully_remote" and location and not any(item in location for item in cities):
+        failed.append("city")
+
     salary = job.salary
     if (
         filters.min_salary is not None

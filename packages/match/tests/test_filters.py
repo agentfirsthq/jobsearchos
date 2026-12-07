@@ -116,3 +116,11 @@ def test_all_failures_returned_in_rule_order() -> None:
         "country",
         "salary",
     ]
+
+
+def test_cities_limit_only_jobs_that_are_not_fully_remote() -> None:
+    filters = Filters(cities=("Warsaw", "Warszawa"))
+    assert hard_filters.check(make_job(remote_type="hybrid", location="Kraków"), filters) == ["city"]
+    assert hard_filters.check(make_job(remote_type="hybrid", location="Kraków, Warszawa"), filters) == []
+    assert hard_filters.check(make_job(remote_type="fully_remote", location="Kraków"), filters) == []
+    assert hard_filters.check(make_job(remote_type="hybrid", location=None), filters) == []

@@ -379,6 +379,7 @@ export interface ProfileFilters {
   roles: string[];
   exclude_titles: string[];
   countries: string[];
+  cities: string[];
   remote: RemoteType[];
   min_salary: number | null;
   min_salary_currency: string;
