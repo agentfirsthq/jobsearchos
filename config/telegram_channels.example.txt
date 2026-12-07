@@ -1,0 +1,29 @@
+# Public Telegram channels — edit freely.
+# One channel per line. Comments start with #.
+# All posts go through the language and dev_only filters + heuristic scoring,
+# so non-EN / non-dev posts never reach the DB. Target broad quality streams
+# here — let the filters surface what's relevant.
+
+# --- High-volume general dev/tech streams ---
+# Habr Career: biggest Russian-language IT job feed
+habr_career
+# Relocate.Me: EN EU/global relocation jobs (high signal)
+relocateme
+# Tech Jobs: EN tech feed (CoreWeave, Unity-style companies)
+techjobsdaily
+# Remote Job: Russian and English hashtagged remote postings
+remote_vacancies
+# Remote Dev Jobs: pulls WWR etc, EN
+remotedevjobs
+
+# --- AI/ML/Data (sometimes catches AI-tools jobs) ---
+remote_ai_jobs
+datasciencejobs
+remoteit
+
+# --- Narrow but high signal ---
+# Go jobs, mostly remote
+golangjob
+
+# --- Web3 (your example) ---
+crypto_talents

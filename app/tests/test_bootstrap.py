@@ -118,7 +118,13 @@ def test_init_project_does_not_overwrite(tmp_path: Path) -> None:
     created = init_project(tmp_path)
 
     assert config_file.read_text(encoding="utf-8") == "data_dir: keep\n"
-    assert {path.name for path in created} == {"profile.md", "profile.yaml", "resume.md", "trawl.yaml"}
+    assert {path.name for path in created} == {
+        "profile.md",
+        "profile.yaml",
+        "resume.md",
+        "telegram_channels.txt",
+        "trawl.yaml",
+    }
     assert (config_dir / "profile.md").is_file()
     assert (config_dir / "trawl.yaml").read_text(encoding="utf-8") == (config_dir / "trawl.example.yaml").read_text(
         encoding="utf-8"
@@ -133,6 +139,7 @@ def test_init_project_in_empty_directory_uses_bundled_examples(tmp_path: Path) -
         "profile.md",
         "profile.yaml",
         "resume.md",
+        "telegram_channels.txt",
         "trawl.yaml",
     }
     assert not list((tmp_path / "config").glob("*.example.*"))

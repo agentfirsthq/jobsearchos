@@ -206,7 +206,7 @@ dependencies = [
 
 [package.metadata]
 requires-dist = [
-    { name = "jobtrawl", git = "https://github.com/agentfirsthq/jobtrawl?rev=473229510fb499cd7cb14aca026792355581d77e" },
+    { name = "jobtrawl", git = "https://github.com/agentfirsthq/jobtrawl?rev=9b1ca07126c9fb1ba21be70d4419b71051dd24da" },
     { name = "jso-core", editable = "packages/core" },
     { name = "jso-hunt", editable = "packages/hunt" },
     { name = "jso-match", editable = "packages/match" },
@@ -247,7 +247,7 @@ dev = [
 [[package]]
 name = "jobtrawl"
 version = "0.1.0"
-source = { git = "https://github.com/agentfirsthq/jobtrawl?rev=473229510fb499cd7cb14aca026792355581d77e#473229510fb499cd7cb14aca026792355581d77e" }
+source = { git = "https://github.com/agentfirsthq/jobtrawl?rev=9b1ca07126c9fb1ba21be70d4419b71051dd24da#9b1ca07126c9fb1ba21be70d4419b71051dd24da" }
 dependencies = [
     { name = "beautifulsoup4" },
     { name = "feedparser" },

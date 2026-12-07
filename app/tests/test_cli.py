@@ -80,7 +80,7 @@ def test_init_json_shape(project: Path, capsys: pytest.CaptureFixture[str]) -> N
     payload = _run_json(project, "init", capsys=capsys)
 
     assert payload["root"] == str(project)
-    assert len(payload["created"]) == 5
+    assert len(payload["created"]) == 6
     assert payload["db"] == str(project / "data" / "jobsearch.db")
 
 

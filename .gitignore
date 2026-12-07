@@ -10,6 +10,9 @@ config/profile.yaml
 config/resume.md
 config/config.yaml
 config/trawl.yaml
+config/telegram_channels.txt
 .env
 .delegate/
 .codehealth/
+config/ats_boards*.yaml
+config/ats_companies*.txt

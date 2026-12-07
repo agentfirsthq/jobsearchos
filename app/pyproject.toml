@@ -8,7 +8,7 @@ dependencies = [
     "jso-core",
     "jso-match",
     "jso-hunt",
-    "jobtrawl @ git+https://github.com/agentfirsthq/jobtrawl@473229510fb499cd7cb14aca026792355581d77e",
+    "jobtrawl @ git+https://github.com/agentfirsthq/jobtrawl@9b1ca07126c9fb1ba21be70d4419b71051dd24da",
     "pillow>=11",
 ]
 
@@ -33,6 +33,7 @@ packages = ["src/jobsearchos"]
 "../config/profile.example.yaml" = "jobsearchos/examples/profile.example.yaml"
 "../config/profile.example.md" = "jobsearchos/examples/profile.example.md"
 "../config/resume.example.md" = "jobsearchos/examples/resume.example.md"
+"../config/telegram_channels.example.txt" = "jobsearchos/examples/telegram_channels.example.txt"
 
 [tool.hatch.metadata]
 allow-direct-references = true
