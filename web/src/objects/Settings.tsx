@@ -20,10 +20,11 @@ interface Field {
 }
 
 // Ranges match FIELDS in app/src/jobsearchos/settings.py.
-const GROUPS: { title: string; sub: string; fields: Field[]; status?: "llm" | "telegram" }[] = [
+const GROUPS: { title: string; sub: string; fields: Field[]; status?: "llm" | "telegram"; languages?: true }[] = [
   {
     title: "Collecting jobs",
     sub: "How often job boards and company career pages are checked.",
+    languages: true,
     fields: [
       { section: "trawl", key: "every_hours", label: "Collect every", hint: "Hours between runs.", kind: "number", min: 1, max: 168, step: 0.5, unit: "hours" },
       { section: "trawl", key: "heuristic_score", label: "Rank new jobs by keywords", hint: "A free 0–100 score after each run. The LLM prefilter below reads it.", kind: "toggle" },
@@ -63,8 +64,24 @@ type Draft = Record<string, string | boolean>;
 
 const id = (field: Field) => `${field.section}.${field.key}`;
 
-function toDraft(values: SettingsValues): Draft {
-  const draft: Draft = {};
+// Kept in the draft as a sorted comma list so it compares like the other fields.
+const LANGUAGES = "languages";
+const COMMON_LANGUAGES: [string, string][] = [
+  ["en", "English"],
+  ["pl", "Polish"],
+  ["ru", "Russian"],
+  ["uk", "Ukrainian"],
+  ["de", "German"],
+  ["fr", "French"],
+  ["es", "Spanish"],
+  ["nl", "Dutch"],
+  ["pt", "Portuguese"],
+  ["it", "Italian"],
+];
+const languageList = (value: string | boolean | undefined) => (typeof value === "string" && value ? value.split(",") : []);
+
+function toDraft({ values, languages }: Pick<SettingsData, "values" | "languages">): Draft {
+  const draft: Draft = { [LANGUAGES]: [...languages].sort().join(",") };
   for (const group of GROUPS) {
     for (const field of group.fields) {
       const value = (values[field.section] as Record<string, number | boolean>)[field.key];
@@ -90,6 +107,39 @@ function hourLabel(hourUtc: number): string {
   at.setUTCHours(hourUtc, 0, 0, 0);
   const local = at.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
   return `${String(hourUtc).padStart(2, "0")}:00 UTC · ${local} your time`;
+}
+
+function Languages({ value, dirty, onChange }: { value: string | boolean; dirty: boolean; onChange(value: string): void }) {
+  const selected = languageList(value);
+  const known = new Set(COMMON_LANGUAGES.map(([code]) => code));
+  const options = [...COMMON_LANGUAGES, ...selected.filter((code) => !known.has(code)).map((code): [string, string] => [code, code])];
+  const toggle = (code: string) => {
+    const next = selected.includes(code) ? selected.filter((item) => item !== code) : [...selected, code];
+    onChange(next.sort().join(","));
+  };
+  return (
+    <div className={`set-row set-row-stack${dirty ? " dirty" : ""}`}>
+      <div className="set-label">
+        <span>Job languages</span>
+        <small>
+          {selected.length ? "Jobs written in other languages are skipped." : "None selected: jobs in every language are kept."} Applies from the next collection.
+        </small>
+      </div>
+      <div className="set-langs" role="group" aria-label="Job languages">
+        {options.map(([code, name]) => (
+          <button
+            key={code}
+            type="button"
+            className={`chip${selected.includes(code) ? " chip-active chip-accent" : ""}`}
+            aria-pressed={selected.includes(code)}
+            onClick={() => toggle(code)}
+          >
+            {name}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
 }
 
 function Status({ ok, children }: { ok: boolean; children: ReactNode }) {
@@ -169,10 +219,10 @@ export function Settings() {
 
   // useGet re-polls every few seconds; keying on the serialized values keeps unsaved edits
   // unless the file itself changed, and then only fields the user has not touched follow it.
-  const serverValues = settings.data ? JSON.stringify(settings.data.values) : null;
+  const serverValues = settings.data ? JSON.stringify({ values: settings.data.values, languages: settings.data.languages }) : null;
   useEffect(() => {
     if (serverValues === null) return;
-    const fresh = toDraft(JSON.parse(serverValues) as SettingsValues);
+    const fresh = toDraft(JSON.parse(serverValues) as Pick<SettingsData, "values" | "languages">);
     const before = savedRef.current;
     savedRef.current = fresh;
     setSaved(fresh);
@@ -190,23 +240,26 @@ export function Settings() {
   const fields = GROUPS.flatMap((group) => group.fields);
   const changed = draft && saved ? fields.filter((field) => String(draft[id(field)]) !== String(saved[id(field)])) : [];
   const errors = draft ? fields.filter((field) => invalid(field, draft[id(field)])) : [];
+  const languagesChanged = Boolean(draft && saved && draft[LANGUAGES] !== saved[LANGUAGES]);
+  const changeCount = changed.length + (languagesChanged ? 1 : 0);
 
   const save = () => {
-    if (!draft || errors.length || !changed.length) return;
-    const body: Record<string, Record<string, number | boolean>> = {};
+    if (!draft || errors.length || !changeCount) return;
+    const body: Record<string, Record<string, number | boolean> | string[]> = {};
     for (const field of changed) {
       const value = draft[id(field)];
-      (body[field.section] ??= {})[field.key] = typeof value === "boolean" ? value : Number(value);
+      ((body[field.section] ??= {}) as Record<string, number | boolean>)[field.key] = typeof value === "boolean" ? value : Number(value);
     }
+    if (languagesChanged) body[LANGUAGES] = languageList(draft[LANGUAGES]);
     setSaving(true);
     void send<SettingsData>("PUT", "/api/settings", body)
       .then((next) => {
-        const fresh = toDraft(next.values);
+        const fresh = toDraft(next);
         savedRef.current = fresh;
         setSaved(fresh);
         setDraft(fresh);
         invalidate("/api/settings");
-        toast(`Saved ${changed.length} ${changed.length === 1 ? "setting" : "settings"}`);
+        toast(`Saved ${changeCount} ${changeCount === 1 ? "setting" : "settings"}`);
       })
       .catch(() => undefined)
       .finally(() => setSaving(false));
@@ -278,6 +331,13 @@ export function Settings() {
                       </div>
                     );
                   })}
+                  {group.languages ? (
+                    <Languages
+                      value={draft[LANGUAGES]}
+                      dirty={languagesChanged}
+                      onChange={(next) => setDraft((current) => ({ ...current, [LANGUAGES]: next }))}
+                    />
+                  ) : null}
                 </section>
               ))}
 
@@ -320,11 +380,11 @@ export function Settings() {
         </div>
       </div>
 
-      {changed.length ? (
+      {changeCount ? (
         <div className="set-savebar" role="status">
           <Icon name="warning" size={14} />
           <span>
-            {changed.length} unsaved {changed.length === 1 ? "change" : "changes"}
+            {changeCount} unsaved {changeCount === 1 ? "change" : "changes"}
           </span>
           <span className="grow" />
           <button type="button" className="btn btn-ghost" onClick={() => setDraft(saved)} disabled={saving}>

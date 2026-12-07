@@ -291,6 +291,7 @@ export interface Settings {
   config_file: string;
   config_exists: boolean;
   values: SettingsValues;
+  languages: string[];
   system: { server: string; data_dir: string; db_path: string; trawl_config: string };
   llm: { configured: boolean; base_url: string; model: string; min_interval: number };
   telegram: boolean;

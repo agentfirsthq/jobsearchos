@@ -8,10 +8,14 @@ from __future__ import annotations
 
 import os
 import re
+import sqlite3
 import tempfile
+from collections.abc import Callable
+from contextlib import closing, suppress
 from pathlib import Path
 from typing import Any
 
+import yaml
 from jso_core.errors import InvalidInput
 from jso_core.llm import DEFAULT_BASE, DEFAULT_MODEL, llm_configured
 
@@ -32,6 +36,8 @@ FIELDS: dict[tuple[str, str], tuple[type, float | None, float | None]] = {
     ("digest", "telegram"): (bool, None, None),
 }
 
+_LANGUAGE_RE = re.compile(r"^[a-z]{2}$")
+
 
 def settings_get(cfg: Config) -> dict[str, Any]:
     values: dict[str, dict[str, Any]] = {}
@@ -41,6 +47,7 @@ def settings_get(cfg: Config) -> dict[str, Any]:
         "config_file": str(config_path(cfg)),
         "config_exists": cfg.source is not None,
         "values": values,
+        "languages": job_languages(cfg),
         "system": {
             "server": f"{cfg.server.host}:{cfg.server.port}",
             "data_dir": str(cfg.data_dir),
@@ -58,22 +65,62 @@ def settings_get(cfg: Config) -> dict[str, Any]:
 
 
 def settings_save(cfg: Config, changes: dict[str, Any]) -> dict[str, Any]:
+    changes = dict(changes)
+    languages = _validate_languages(changes.pop("languages")) if "languages" in changes else None
     edits = _validate(changes)
-    path = config_path(cfg)
+    if edits:
+        path = config_path(cfg)
+        text = path.read_text(encoding="utf-8") if path.is_file() else ""
+        for (section, key), value in edits.items():
+            text = set_value(text, section, key, value)
+        _replace(path, text, load_config)
+        cfg = load_config(path)
+    if languages is not None and languages != job_languages(cfg):
+        _save_languages(cfg, languages)
+    return settings_get(cfg)
+
+
+def job_languages(cfg: Config) -> list[str]:
+    """Languages the trawl keeps, as jobtrawl reads `filter.keep_languages`; [] keeps all."""
+    path = Path(cfg.trawl.config)
+    raw = yaml.safe_load(path.read_text(encoding="utf-8")) if path.is_file() else None
+    filter_cfg = (raw or {}).get("filter") or {}
+    langs = filter_cfg.get("keep_languages")
+    if langs is None:
+        return ["en"] if filter_cfg.get("english_only", True) else []
+    return sorted({str(lang).lower() for lang in langs})
+
+
+def _save_languages(cfg: Config, languages: list[str]) -> None:
+    path = Path(cfg.trawl.config)
     text = path.read_text(encoding="utf-8") if path.is_file() else ""
-    for (section, key), value in edits.items():
-        text = set_value(text, section, key, value)
+    text = set_value(text, "filter", "keep_languages", languages)
+    _replace(path, text, lambda tmp: yaml.safe_load(tmp.read_text(encoding="utf-8")))
+    # jobtrawl skips hashes it once rejected for language; forget them so a newly
+    # kept language brings those jobs back on the next run.
+    if not Path(cfg.db_path).is_file():
+        return
+    with closing(sqlite3.connect(cfg.db_path)) as conn, conn, suppress(sqlite3.OperationalError):
+        conn.execute("DELETE FROM rejected WHERE reason = 'language'")
+
+
+def _replace(path: Path, text: str, check: Callable[[Path], object]) -> None:
+    """Write `text` to `path` atomically, after `check(tmp_path)` accepts it."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    # Validate the whole file before it replaces the old one.
     with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=path.parent, suffix=".yaml", delete=False) as tmp:
         tmp.write(text)
     try:
-        load_config(Path(tmp.name))
+        check(Path(tmp.name))
         os.replace(tmp.name, path)
     except BaseException:
         Path(tmp.name).unlink(missing_ok=True)
         raise
-    return settings_get(load_config(path))
+
+
+def _validate_languages(value: Any) -> list[str]:
+    if not isinstance(value, list) or not all(isinstance(lang, str) and _LANGUAGE_RE.match(lang) for lang in value):
+        raise InvalidInput("languages must be a list of two-letter ISO-639-1 codes")
+    return sorted(set(value))
 
 
 def _validate(changes: dict[str, Any]) -> dict[tuple[str, str], Any]:
@@ -103,6 +150,8 @@ def _validate(changes: dict[str, Any]) -> dict[tuple[str, str], Any]:
 
 
 def _scalar(value: Any) -> str:
+    if isinstance(value, list):
+        return "[" + ", ".join(_scalar(item) for item in value) + "]"
     if isinstance(value, bool):
         return "true" if value else "false"
     if isinstance(value, float) and value.is_integer():

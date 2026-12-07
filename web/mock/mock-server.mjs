@@ -350,6 +350,7 @@ function createTask(kind, subject, payload, onDone) {
 const settings = {
   config_file: "/srv/jobsearchos/config/config.yaml",
   config_exists: true,
+  languages: ["en", "ru"],
   values: {
     trawl: { every_hours: 6, heuristic_score: true },
     match: { prefilter_min: 60, per_run: 50, auto_evaluate: true },
@@ -1014,7 +1015,10 @@ const server = createServer(async (req, res) => {
 
     if (method === "PUT" && route(/^\/api\/settings$/, async () => {
       const body = await readBody(req);
-      for (const [section, values] of Object.entries(body)) Object.assign(settings.values[section], values);
+      for (const [section, values] of Object.entries(body)) {
+        if (section === "languages") settings.languages = [...new Set(values)].sort();
+        else Object.assign(settings.values[section], values);
+      }
       send(res, 200, settings);
     })) return;
 

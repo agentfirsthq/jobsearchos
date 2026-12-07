@@ -2603,6 +2603,18 @@ kbd {
   border-top: 1px solid var(--line);
 }
 
+.set-row-stack {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+}
+
+.set-langs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
 .set-row.dirty {
   box-shadow: inset 2px 0 0 var(--accent);
 }
