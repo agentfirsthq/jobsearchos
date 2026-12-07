@@ -13,6 +13,12 @@ log = logging.getLogger(__name__)
 
 DEFAULT_BASE = "https://opencode.ai/zen/v1"
 DEFAULT_MODEL = "mimo-v2.5-free"
+
+
+def llm_configured() -> bool:
+    return bool(os.getenv("LLM_API_KEY"))
+
+
 MAX_STREAK = 5
 _RETRIES = 4
 

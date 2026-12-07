@@ -106,7 +106,7 @@ export default function App() {
   const warning = meta.data !== undefined && (!meta.data.llm_configured || !meta.data.trawl_ready);
   const warningText = meta.data
     ? !meta.data.llm_configured
-      ? "LLM is not configured"
+      ? "No LLM key: jobs are not scored"
       : "Trawl is not ready"
     : "";
 

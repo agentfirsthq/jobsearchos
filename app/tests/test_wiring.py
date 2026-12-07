@@ -87,7 +87,8 @@ def _add_prep(ctx, app_id: int, stage: str) -> None:
 
 
 @pytest.fixture
-def ctx(tmp_path: Path):
+def ctx(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setenv("LLM_API_KEY", "test")
     _write_profile(tmp_path)
     job_ids = _seed_jobs(tmp_path)
     context = open_ctx(_config(tmp_path))
@@ -111,6 +112,14 @@ def test_r1_enqueues_evaluate_batch_only_when_configured_and_new(ctx) -> None:
     context.cfg = replace(context.cfg, match=replace(context.cfg.match, auto_evaluate=False))
     wiring.dispatch(context, [_event("trawl.run_finished", {"run_id": 3, "new": 1})])
     assert list_tasks(context, subject="run:3") == []
+
+
+def test_r1_skips_evaluation_without_an_llm_key(ctx, monkeypatch: pytest.MonkeyPatch) -> None:
+    context, _ = ctx
+    monkeypatch.delenv("LLM_API_KEY")
+
+    wiring.dispatch(context, [_event("trawl.run_finished", {"run_id": 4, "new": 3})])
+    assert list_tasks(context, subject="run:4") == []
 
 
 def test_r2_records_a_closed_posting(ctx) -> None:

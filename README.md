@@ -58,7 +58,7 @@ PDF resumes need [Typst](https://github.com/typst/typst) on `PATH` (the Docker i
 | `trawl.yaml` | Which sources and company boards to collect. See the [jobtrawl README](https://github.com/agentfirsthq/jobtrawl#set-it-up-for-your-search). |
 | `config.yaml` | Schedule and limits: trawl interval, prefilter score, LLM evaluations per run, follow-up and ghosting days, digest hour. |
 
-The LLM is any OpenAI-compatible endpoint, set with `LLM_BASE_URL`, `LLM_API_KEY` and `LLM_MODEL`. Without them it uses a free model on OpenCode Zen, throttled by `LLM_MIN_INTERVAL`.
+The LLM is optional. Without `LLM_API_KEY`, jobs are still collected and ranked by the heuristic score, and LLM scoring, documents and prep packs stay off. To turn them on, set `LLM_API_KEY` for any OpenAI-compatible endpoint (`LLM_BASE_URL`, `LLM_MODEL`). With only a key, it uses a free model on [OpenCode Zen](https://opencode.ai/zen), throttled by `LLM_MIN_INTERVAL`.
 
 ## Use it from an agent
 

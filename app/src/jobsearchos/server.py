@@ -7,7 +7,6 @@ import ipaddress
 import json
 import logging
 import mimetypes
-import os
 import re
 import threading
 from collections.abc import Callable
@@ -19,6 +18,7 @@ from urllib.parse import parse_qs, unquote, urlsplit
 
 import jso_match
 from jso_core.errors import Conflict, InvalidInput, JsoError, NotFound
+from jso_core.llm import llm_configured
 
 from jobsearchos import insights, search, services, tasks, timeline, views
 from jobsearchos.adapters import trawl
@@ -477,7 +477,7 @@ def _meta(ctx: Ctx, match: re.Match[str], query: dict[str, str], body: dict[str,
         "version": _version(),
         "typst": jso_match.typst_available(),
         "autofill": importlib.util.find_spec("playwright") is not None,
-        "llm_configured": bool(os.getenv("LLM_API_KEY")),
+        "llm_configured": llm_configured(),
         "telegram": telegram_configured(),
         "trawl_ready": trawl.tables_exist(ctx.conn),
     }

@@ -11,7 +11,7 @@ import jso_hunt
 import jso_match
 from jobtrawl import store_schema
 from jso_core import db
-from jso_core.llm import LLM, HttpLLM
+from jso_core.llm import LLM, HttpLLM, llm_configured
 from jso_core.profile import Profile, load_profile
 
 from jobsearchos import views
@@ -71,6 +71,9 @@ class Ctx:
         if self._llm is None:
             self._llm = HttpLLM()
         return self._llm
+
+    def llm_ready(self) -> bool:
+        return self._llm is not None or llm_configured()
 
     def with_actor(self, actor: str) -> Ctx:
         other = Ctx(cfg=self.cfg, conn=self.conn, actor=actor, _llm=self._llm)

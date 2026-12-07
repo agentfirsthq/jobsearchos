@@ -71,7 +71,7 @@ def flush_shortlist(ctx: Ctx) -> None:
 
 
 def _r1_when(ctx: Ctx, event: Event) -> bool:
-    return bool(ctx.cfg.match.auto_evaluate) and int(event.data.get("new") or 0) > 0
+    return bool(ctx.cfg.match.auto_evaluate) and ctx.llm_ready() and int(event.data.get("new") or 0) > 0
 
 
 def _r1_do(ctx: Ctx, event: Event) -> None:
@@ -88,7 +88,7 @@ def _r2_do(ctx: Ctx, event: Event) -> None:
 
 def _r3_when(ctx: Ctx, event: Event) -> bool:
     stage = event.data.get("to")
-    if stage not in {"interview", "final"} or not ctx.cfg.hunt.auto_prep:
+    if stage not in {"interview", "final"} or not ctx.cfg.hunt.auto_prep or not ctx.llm_ready():
         return False
     app_id = event.data.get("application_id")
     if app_id is None:
