@@ -371,6 +371,25 @@ def test_market_weeks_countries_remote_share(seeded: tuple[Ctx, list[str]]) -> N
     assert result["remote_share"] == 0.625
 
 
+def test_market_posted_weeks_remote_mix_and_companies(seeded: tuple[Ctx, list[str]]) -> None:
+    ctx, job_ids = seeded
+    ctx.conn.execute("UPDATE jobs SET posted_at = ? WHERE dedup_hash = ?", (_week_stamp(0), job_ids[0]))
+    ctx.conn.execute("UPDATE jobs SET posted_at = ? WHERE dedup_hash = ?", (_week_stamp(2, 3), job_ids[1]))
+    ctx.conn.execute("UPDATE jobs SET posted_at = ? WHERE dedup_hash = ?", (_week_stamp(20), job_ids[2]))
+    ctx.conn.execute("UPDATE jobs SET company = 'Acme' WHERE dedup_hash IN (?, ?)", (job_ids[0], job_ids[1]))
+    ctx.conn.commit()
+
+    result = insights.market(ctx)
+
+    # a posting older than the window is left out
+    assert [item["posted"] for item in result["weeks"]] == [0, 0, 0, 0, 0, 1, 0, 1]
+    mix = result["remote_mix"]
+    assert set(mix) == {"fully_remote", "hybrid", "onsite", "unknown"}
+    assert sum(mix.values()) == result["total_open"]
+    assert mix["fully_remote"] / (result["total_open"] - mix["unknown"]) == result["remote_share"]
+    assert result["companies"][0] == {"company": "Acme", "count": 2}
+
+
 def test_market_skills_and_resume_match(seeded: tuple[Ctx, list[str]]) -> None:
     ctx, _ = seeded
 

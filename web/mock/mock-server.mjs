@@ -1031,8 +1031,13 @@ const server = createServer(async (req, res) => {
           week: dateOnly(-end - 6),
           new: jobs.filter((j) => { const d = (now - Date.parse(j.first_seen_at)) / 864e5; return d >= end && d < end + 7; }).length,
           closed: [14, 9, 17, 11, 8, 13, 10, 12][i],
+          posted: [96, 104, 88, 121, 117, 132, 140, 61][i],
         };
       });
+      const count = (key) => Object.entries(open.reduce((acc, j) => { if (j[key]) acc[j[key]] = (acc[j[key]] ?? 0) + 1; return acc; }, {}));
+      const remote_mix = { fully_remote: 0, hybrid: 0, onsite: 0, unknown: 0 };
+      for (const j of open) remote_mix[j.remote_type in remote_mix ? j.remote_type : "unknown"] += 1;
+      const companies = count("company").map(([company, n]) => ({ company, count: n })).sort((a, b) => b.count - a.count).slice(0, 8);
       const countries = Object.entries(open.reduce((acc, j) => { if (j.country) acc[j.country] = (acc[j.country] ?? 0) + 1; return acc; }, {}))
         .map(([value, count]) => ({ value, count })).sort((a, b) => b.count - a.count).slice(0, 8);
       const skills = [["Python", 0.41, true], ["TypeScript", 0.37, true], ["PostgreSQL", 0.29, true], ["Kubernetes", 0.24, false], ["React", 0.22, true], ["AWS", 0.21, false], ["Go", 0.17, false], ["LLMs", 0.15, true], ["Terraform", 0.11, false], ["Rust", 0.08, false]]
@@ -1043,7 +1048,7 @@ const server = createServer(async (req, res) => {
         return { currency, count: mids.length, p25: q(0.25), p50: q(0.5), p75: q(0.75) };
       }).filter((b) => b.count >= 3);
       send(res, 200, {
-        weeks, countries, skills, salary,
+        weeks, countries, skills, salary, remote_mix, companies, total_open: open.length,
         remote_share: open.filter((j) => j.remote_type === "fully_remote").length / Math.max(1, open.length),
         salary_missing: open.filter((j) => !j.salary_currency).length,
       });

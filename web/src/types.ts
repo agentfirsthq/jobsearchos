@@ -399,9 +399,12 @@ export interface Insights {
 }
 
 export interface Market {
-  weeks: { week: string; new: number; closed: number }[];
+  weeks: { week: string; new: number; closed: number; posted: number }[];
+  total_open: number;
   countries: { value: string; count: number }[];
+  companies: { company: string; count: number }[];
   remote_share: number | null;
+  remote_mix: { fully_remote?: number; hybrid?: number; onsite?: number; unknown?: number };
   skills: { skill: string; jobs: number; share: number; in_resume: boolean }[];
   salary: { currency: string; count: number; p25: number; p50: number; p75: number }[];
   salary_missing: number;

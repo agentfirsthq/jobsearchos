@@ -22,6 +22,7 @@ _MAX_WEEKS = 52
 _MAX_DAYS = 90
 _PIPELINE_WEEKS = 8
 _TOP_COUNTRIES = 8
+_TOP_COMPANIES = 8
 _TOP_SKILLS = 12
 _MIN_SALARY_ROWS = 3
 _RECENT_LIMIT = 30
@@ -94,9 +95,12 @@ def market(ctx: Ctx, weeks: int = 8) -> dict[str, Any]:
     weeks = _clamp(weeks, 1, _MAX_WEEKS, "weeks")
     week_starts = _week_starts(weeks)
     result: dict[str, Any] = {
-        "weeks": [{"week": start, "new": 0, "closed": 0} for start in week_starts],
+        "weeks": [{"week": start, "new": 0, "closed": 0, "posted": 0} for start in week_starts],
+        "total_open": 0,
         "countries": [],
+        "companies": [],
         "remote_share": None,
+        "remote_mix": {},
         "skills": [],
         "salary": [],
         "salary_missing": 0,
@@ -131,6 +135,17 @@ def market(ctx: Ctx, weeks: int = 8) -> dict[str, Any]:
         ),
     )
 
+    # `new` counts when this install first saw a job; `posted` is the board's own date, so it
+    # shows market activity from the first trawl on.
+    _add_weekly(
+        by_week,
+        "posted",
+        ctx.conn.execute(
+            "SELECT substr(posted_at, 1, 10) AS day, COUNT(*) AS n FROM jobs WHERE posted_at >= ? GROUP BY day",
+            (since,),
+        ),
+    )
+
     result["countries"] = [
         {"value": str(item["country"]), "count": int(item["n"])}
         for item in db.rows(
@@ -157,8 +172,23 @@ def market(ctx: Ctx, weeks: int = 8) -> dict[str, Any]:
     )
     known = sum(remote[kind] for kind in _KNOWN_REMOTE)
     result["remote_share"] = round(remote["fully_remote"] / known, 4) if known else None
-
     total_open = sum(remote.values())
+    result["total_open"] = total_open
+    result["remote_mix"] = {kind: remote[kind] for kind in _KNOWN_REMOTE} | {"unknown": total_open - known}
+    result["companies"] = [
+        {"company": str(item["company"]), "count": int(item["n"])}
+        for item in db.rows(
+            ctx.conn.execute(
+                """
+                SELECT company, COUNT(*) AS n FROM jobs
+                WHERE closed_at IS NULL AND company IS NOT NULL AND trim(company) != ''
+                GROUP BY company ORDER BY n DESC, company ASC LIMIT ?
+                """,
+                (_TOP_COMPANIES,),
+            )
+        )
+    ]
+
     result["skills"] = _skills(ctx, total_open)
     result["salary"], result["salary_missing"] = _salary(ctx, total_open)
     return result
