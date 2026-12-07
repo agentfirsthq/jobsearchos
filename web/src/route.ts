@@ -21,6 +21,7 @@ const OBJECTS: ObjectId[] = [
   "profile",
   "market",
   "agent",
+  "settings",
 ];
 
 const OPEN_KINDS: OpenKind[] = ["job", "application", "contact", "document", "company"];

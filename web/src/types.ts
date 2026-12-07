@@ -9,7 +9,8 @@ export type ObjectId =
   | "sources"
   | "profile"
   | "market"
-  | "agent";
+  | "agent"
+  | "settings";
 
 export type OpenKind = "job" | "application" | "contact" | "document" | "company";
 
@@ -277,6 +278,22 @@ export interface Meta {
   llm_configured: boolean;
   telegram: boolean;
   trawl_ready: boolean;
+}
+
+export interface SettingsValues {
+  trawl: { every_hours: number; heuristic_score: boolean };
+  match: { prefilter_min: number; per_run: number; auto_evaluate: boolean };
+  hunt: { follow_up_days: number; ghost_after_days: number; auto_prep: boolean };
+  digest: { hour_utc: number; telegram: boolean };
+}
+
+export interface Settings {
+  config_file: string;
+  config_exists: boolean;
+  values: SettingsValues;
+  system: { server: string; data_dir: string; db_path: string; trawl_config: string };
+  llm: { configured: boolean; base_url: string; model: string; min_interval: number };
+  telegram: boolean;
 }
 
 export interface Profile {

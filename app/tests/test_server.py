@@ -458,3 +458,21 @@ def test_view_sort_bad_position_and_pdf_outside_docs(api: SimpleNamespace, monke
     context.conn.close()
     status, _, _ = _call(api.base, "GET", f"/api/documents/{api.document['id']}/pdf")
     assert status == 404
+
+
+def test_settings_save_applies_without_restart_and_rejects_bad_values(api: SimpleNamespace) -> None:
+    status, _, before = _call(api.base, "GET", "/api/settings")
+    assert status == 200
+    assert before["values"]["hunt"]["follow_up_days"] == 7
+    assert "api_key" not in json.dumps(before["llm"]).lower()
+
+    status, _, after = _call(api.base, "PUT", "/api/settings", {"hunt": {"follow_up_days": 10}})
+    assert status == 200
+    assert after["values"]["hunt"]["follow_up_days"] == 10
+    status, _, again = _call(api.base, "GET", "/api/settings")
+    assert again["values"]["hunt"]["follow_up_days"] == 10
+
+    status, _, _ = _call(api.base, "PUT", "/api/settings", {"digest": {"hour_utc": 24}})
+    assert status == 400
+    status, _, _ = _call(api.base, "PUT", "/api/settings", {"server": {"port": 1}})
+    assert status == 400

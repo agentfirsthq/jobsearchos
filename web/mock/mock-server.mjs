@@ -347,6 +347,20 @@ function createTask(kind, subject, payload, onDone) {
   return task;
 }
 
+const settings = {
+  config_file: "/srv/jobsearchos/config/config.yaml",
+  config_exists: true,
+  values: {
+    trawl: { every_hours: 6, heuristic_score: true },
+    match: { prefilter_min: 60, per_run: 50, auto_evaluate: true },
+    hunt: { follow_up_days: 7, ghost_after_days: 21, auto_prep: true },
+    digest: { hour_utc: 7, telegram: true },
+  },
+  system: { server: "127.0.0.1:8790", data_dir: "/srv/jobsearchos/data", db_path: "/srv/jobsearchos/data/jobsearch.db", trawl_config: "/srv/jobsearchos/config/trawl.yaml" },
+  llm: { configured: true, base_url: "https://opencode.ai/zen/v1", model: "mimo-v2.5-free", min_interval: 10 },
+  telegram: false,
+};
+
 const profile = {
   about_md: "# About\n\nProduct-minded engineer with 5 years in Python and TypeScript.",
   resume_md: "# Resume\n\n## Experience\n\nSenior engineer at Acme.",
@@ -994,6 +1008,14 @@ const server = createServer(async (req, res) => {
       for (const key of ["about_md", "resume_md", "filters", "contact"]) if (body[key] !== undefined) profile[key] = body[key];
       profile.hash = Math.random().toString(36).slice(2, 8);
       send(res, 200, profile);
+    })) return;
+
+    if (method === "GET" && route(/^\/api\/settings$/, () => send(res, 200, settings))) return;
+
+    if (method === "PUT" && route(/^\/api\/settings$/, async () => {
+      const body = await readBody(req);
+      for (const [section, values] of Object.entries(body)) Object.assign(settings.values[section], values);
+      send(res, 200, settings);
     })) return;
 
     if (method === "GET" && route(/^\/api\/meta$/, () => {

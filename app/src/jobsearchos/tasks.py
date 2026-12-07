@@ -13,7 +13,7 @@ from jso_core.errors import InvalidInput
 
 from jobsearchos.adapters import trawl
 from jobsearchos.bootstrap import Ctx, open_ctx
-from jobsearchos.config import Config
+from jobsearchos.config import Config, LiveConfig
 
 log = logging.getLogger(__name__)
 
@@ -113,10 +113,15 @@ def run_next(ctx: Ctx, *, min_id: int = 0) -> dict | None:
 
 
 def worker_loop(cfg: Config, stop: threading.Event, *, idle_sleep: float = 1.0) -> None:
+    live = LiveConfig(cfg)
     ctx = open_ctx(cfg, actor="system")
     try:
         recover(ctx)
         while not stop.is_set():
+            current = live.get()
+            if current is not ctx.cfg:
+                ctx.conn.close()
+                ctx = open_ctx(current, actor="system")
             if run_next(ctx) is None:
                 stop.wait(idle_sleep)
     finally:

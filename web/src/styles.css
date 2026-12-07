@@ -90,7 +90,10 @@ textarea {
 .app {
   display: grid;
   grid-template-columns: 220px minmax(0, 1fr);
-  height: 100vh;
+  /* One row capped at the viewport, so a long docked panel scrolls inside itself, not the page. */
+  grid-template-rows: minmax(0, 1fr);
+  height: 100dvh;
+  overflow: hidden;
   font-variant-numeric: tabular-nums;
 }
 
@@ -240,7 +243,8 @@ a > .icon,
   display: flex;
   flex-direction: column;
   min-width: 0;
-  height: 100vh;
+  height: 100%;
+  min-height: 0;
   background: var(--panel);
   border-left: 1px solid var(--line);
 }
@@ -704,18 +708,22 @@ kbd {
 .vtabs {
   display: flex;
   align-items: center;
-  gap: 1px;
+  gap: 2px;
+  min-width: 0;
   overflow-x: auto;
+  scrollbar-width: none;
 }
 
 .vtab {
-  border: 0;
+  height: 26px;
+  border: 1px solid transparent;
   background: transparent;
   color: var(--muted);
-  padding: 4px 8px;
+  padding: 0 10px;
   border-radius: var(--r);
   cursor: pointer;
   white-space: nowrap;
+  font-weight: 500;
 }
 
 .vtab:hover {
@@ -723,11 +731,17 @@ kbd {
   color: var(--text);
 }
 
+/* Weight stays the same as idle tabs so selecting one never shifts its neighbours. */
 .vtab.on {
-  background: var(--hover);
+  background: var(--card);
+  border-color: var(--line);
   color: var(--text);
-  font-weight: 600;
-  box-shadow: inset 0 -2px 0 var(--accent);
+  box-shadow: 0 1px 2px var(--shadow);
+}
+
+.vtab.vadd {
+  color: var(--muted);
+  font-weight: 400;
 }
 
 .vtoggle {
@@ -2530,6 +2544,277 @@ kbd {
 
 .profile-form label.check input {
   width: auto;
+}
+
+/* settings */
+.set-page {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 20px 20px 96px;
+}
+
+.set-intro {
+  margin: 0 0 16px;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+  overflow-wrap: anywhere;
+}
+
+.set-page code,
+.set-status code {
+  font-family: var(--mono);
+  font-size: 0.92em;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: var(--chip);
+  overflow-wrap: anywhere;
+}
+
+.set-sec {
+  margin-bottom: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--panel);
+  overflow: hidden;
+}
+
+.set-sec > header {
+  padding: 14px 16px 10px;
+}
+
+.set-sec h2 {
+  margin: 0;
+  font-size: var(--fs-md);
+  font-weight: 600;
+}
+
+.set-sec > header p {
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+
+.set-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--line);
+}
+
+.set-row.dirty {
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+
+.set-label {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.set-label span {
+  font-weight: 500;
+}
+
+.set-label small {
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+
+.set-label small.set-error {
+  color: var(--red);
+}
+
+.set-input {
+  height: 30px;
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  background: var(--bg);
+  color: var(--text);
+  padding: 0 8px;
+  font: inherit;
+}
+
+.set-input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+
+.set-number {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+.set-number input {
+  width: 84px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.set-number em {
+  width: 36px;
+  font-style: normal;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+
+.set-range {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+}
+
+.set-range input {
+  width: 160px;
+  accent-color: var(--accent);
+}
+
+.set-range b {
+  min-width: 28px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.switch {
+  appearance: none;
+  position: relative;
+  flex: none;
+  width: 34px;
+  height: 20px;
+  margin: 0;
+  border-radius: 999px;
+  background: var(--chart-muted);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  transition: transform 0.15s;
+}
+
+.switch:checked {
+  background: var(--accent);
+}
+
+.switch:checked::after {
+  transform: translateX(14px);
+}
+
+.switch:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.set-status {
+  display: flex;
+  gap: 10px;
+  margin: 0 16px 12px;
+  padding: 10px 12px;
+  border-radius: var(--r);
+  background: var(--amber-bg);
+  font-size: var(--fs-sm);
+}
+
+.set-status.ok {
+  background: var(--green-bg);
+}
+
+.set-status small {
+  display: block;
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+
+.set-status-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-top: 6px;
+  border-radius: 50%;
+  background: var(--amber);
+}
+
+.set-status.ok .set-status-dot {
+  background: var(--green);
+}
+
+.set-facts {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr);
+  gap: 8px 16px;
+  margin: 0;
+  padding: 12px 16px 16px;
+  border-top: 1px solid var(--line);
+  font-size: var(--fs-sm);
+}
+
+.set-facts dt {
+  color: var(--muted);
+}
+
+.set-facts dd {
+  margin: 0;
+  min-width: 0;
+}
+
+.set-savebar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+  padding: 8px 16px;
+  border-top: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--muted);
+  box-shadow: 0 -8px 24px var(--shadow);
+}
+
+@media (max-width: 600px) {
+  .set-page {
+    padding: 12px 12px 96px;
+  }
+
+  .set-row:not(:has(.switch)) {
+    flex-wrap: wrap;
+  }
+
+  .set-row:has(.set-range, select) > * {
+    flex-basis: 100%;
+  }
+
+  .set-range input {
+    flex: 1;
+    width: auto;
+  }
+
+  .set-row select {
+    width: 100%;
+  }
+
+  .set-facts {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+
+  .set-facts dd {
+    margin-bottom: 8px;
+  }
 }
 
 .menu-btn,

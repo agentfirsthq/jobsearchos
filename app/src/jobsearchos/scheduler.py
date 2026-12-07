@@ -15,7 +15,7 @@ from jso_core.clock import now, parse
 
 from jobsearchos import notify, services, wiring
 from jobsearchos.bootstrap import Ctx, open_ctx
-from jobsearchos.config import Config
+from jobsearchos.config import Config, LiveConfig
 
 log = logging.getLogger(__name__)
 
@@ -26,9 +26,10 @@ Step = Callable[[Ctx, str], None]
 
 
 def scheduler_loop(cfg: Config, stop: threading.Event, *, tick: float = 30.0) -> None:
+    live = LiveConfig(cfg)
     while not stop.is_set():
         try:
-            ctx = open_ctx(cfg, actor="system")
+            ctx = open_ctx(live.get(), actor="system")
             try:
                 tick_once(ctx, now())
             finally:

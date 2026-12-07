@@ -20,10 +20,10 @@ import jso_match
 from jso_core.errors import Conflict, InvalidInput, JsoError, NotFound
 from jso_core.llm import llm_configured
 
-from jobsearchos import insights, logos, search, services, tasks, timeline, views
+from jobsearchos import insights, logos, search, services, settings, tasks, timeline, views
 from jobsearchos.adapters import trawl
 from jobsearchos.bootstrap import Ctx, open_ctx, web_dist
-from jobsearchos.config import Config
+from jobsearchos.config import Config, LiveConfig
 from jobsearchos.notify import telegram_configured
 
 log = logging.getLogger(__name__)
@@ -56,7 +56,11 @@ class _Server(ThreadingHTTPServer):
 
     def __init__(self, address: tuple[str, int], cfg: Config) -> None:
         super().__init__(address, _Handler)
-        self.cfg = cfg
+        self.live = LiveConfig(cfg)
+
+    @property
+    def cfg(self) -> Config:
+        return self.live.get()
 
 
 def _ctx(cfg: Config) -> Ctx:
@@ -491,6 +495,14 @@ def _meta(ctx: Ctx, match: re.Match[str], query: dict[str, str], body: dict[str,
     }
 
 
+def _settings(ctx: Ctx, match: re.Match[str], query: dict[str, str], body: dict[str, Any]) -> tuple[int, Any]:
+    return 200, settings.settings_get(ctx.cfg)
+
+
+def _save_settings(ctx: Ctx, match: re.Match[str], query: dict[str, str], body: dict[str, Any]) -> tuple[int, Any]:
+    return 200, settings.settings_save(ctx.cfg, body)
+
+
 def _version() -> str:
     try:
         return version("jobsearchos")
@@ -547,6 +559,8 @@ ROUTES: list[tuple[str, re.Pattern[str], RequestHandler]] = [
     ("GET", re.compile(r"/api/profile"), _profile),
     ("PUT", re.compile(r"/api/profile"), _save_profile),
     ("GET", re.compile(r"/api/meta"), _meta),
+    ("GET", re.compile(r"/api/settings"), _settings),
+    ("PUT", re.compile(r"/api/settings"), _save_settings),
 ]
 
 

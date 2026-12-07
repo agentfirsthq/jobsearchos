@@ -44,12 +44,14 @@ const TITLES: Record<ObjectId, string> = {
   profile: "Profile",
   market: "Market",
   agent: "Agent tasks",
+  settings: "Settings",
 };
 
 // Chart- and editor-heavy pages load on first visit.
 const Profile = lazy(() => import("./objects/Profile").then((m) => ({ default: m.Profile })));
 const Market = lazy(() => import("./objects/Market").then((m) => ({ default: m.Market })));
 const Agent = lazy(() => import("./objects/Agent").then((m) => ({ default: m.Agent })));
+const Settings = lazy(() => import("./objects/Settings").then((m) => ({ default: m.Settings })));
 
 const PAGES: Record<ObjectId, ComponentType> = {
   today: Today,
@@ -63,6 +65,7 @@ const PAGES: Record<ObjectId, ComponentType> = {
   profile: Profile,
   market: Market,
   agent: Agent,
+  settings: Settings,
 };
 
 const ACTIVE = ["draft", "applied", "screening", "interview", "final", "offer"];
@@ -170,6 +173,7 @@ export default function App() {
           <div className="spacer" />
           {navItem("sources", "Sources", "sources")}
           {navItem("profile", "Profile", "profile")}
+          {navItem("settings", "Settings", "settings")}
           <div className="side-foot">
             {running > 0 ? (
               <span className="tasks" title="Background tasks">

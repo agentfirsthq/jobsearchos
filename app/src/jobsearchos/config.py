@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 import os
 from dataclasses import dataclass
 from pathlib import Path
@@ -9,6 +10,8 @@ from typing import Any
 
 import yaml
 from jso_core.errors import InvalidInput
+
+log = logging.getLogger(__name__)
 
 _DEFAULT_TRAWL_CONFIG = "config/trawl.yaml"
 
@@ -64,6 +67,7 @@ class Config:
     hunt: HuntCfg
     digest: DigestCfg
     server: ServerCfg
+    source: Path | None = None
 
 
 def load_config(path: Path | None = None) -> Config:
@@ -116,7 +120,42 @@ def load_config(path: Path | None = None) -> Config:
             host=_as_str(server.get("host", "127.0.0.1"), "server.host"),
             port=_as_int(server.get("port", 8790), "server.port"),
         ),
+        source=config_file.resolve() if config_file is not None else None,
     )
+
+
+class LiveConfig:
+    """Re-reads the config file when it changes on disk, so edits apply without a restart.
+
+    An edit that does not parse keeps the last good config.
+    """
+
+    def __init__(self, cfg: Config) -> None:
+        self._cfg = cfg
+        self._path = config_path(cfg)
+        self._stamp = _stamp(self._path)
+
+    def get(self) -> Config:
+        stamp = _stamp(self._path)
+        if stamp is not None and stamp != self._stamp:
+            self._stamp = stamp
+            try:
+                self._cfg = load_config(self._path)
+            except InvalidInput:
+                log.warning("config change ignored: %s does not load", self._path, exc_info=True)
+        return self._cfg
+
+
+def config_path(cfg: Config) -> Path:
+    """The file this config came from, or where a new one goes when it came from defaults."""
+    return cfg.source or cfg.root / "config" / "config.yaml"
+
+
+def _stamp(path: Path) -> int | None:
+    try:
+        return path.stat().st_mtime_ns
+    except OSError:
+        return None
 
 
 def _locate(explicit: Path | None) -> Path | None:
