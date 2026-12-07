@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/agentfirsthq/jobsearchos/actions/workflows/ci.yml/badge.svg)](https://github.com/agentfirsthq/jobsearchos/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-**A self-hosted job search you can hand to an AI agent.** JobSearchOS finds jobs, scores them against your profile, tailors your resume, tracks every application and prepares you for interviews. Agents do the legwork over MCP; you review and approve in a fast web UI. One container, one SQLite file.
+**JobSearchOS is an open-source, self-hosted AI job search assistant and job application tracker.** It finds jobs on 28 job boards and company career pages, scores each one against your profile with an LLM, tailors your resume and cover letter per job, tracks every application in a CRM and prepares you for interviews. Every feature is also an MCP tool, so Claude, Cursor, Codex or any MCP client can run your job search while you review and approve in a web UI. One Docker container, one SQLite file, your data stays on your machine.
 
 ![Today: new jobs per run, the pipeline by stage, the agent queue and what is due](docs/screenshots/today.webp)
 
@@ -20,6 +20,8 @@
 - [CLI](#cli)
 - [How it works](#how-it-works)
 - [Development](#development)
+- [How it compares](#how-it-compares)
+- [FAQ](#faq)
 
 ## Quick start
 
@@ -146,6 +148,43 @@ cd web && npm ci && npm run build
 ```
 
 The UI runs against a mock API with no database: `npm run mock` in one terminal, `npm run dev` in another. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## How it compares
+
+| | JobSearchOS | Hosted job trackers | Auto-apply bots |
+|---|---|---|---|
+| Where your data lives | Your machine, one SQLite file | Vendor cloud | Varies |
+| Finds jobs for you | 28 boards + company career pages | Usually you add them | Yes |
+| Scores fit with reasons | LLM rubric + hard filters | Some | Rarely |
+| Tailored resume per job | Yes, never adds facts | Paid tiers | Generic |
+| Submits applications | Never: autofills, you press submit | No | Yes, in bulk |
+| Driven by an AI agent | Every action is an MCP tool | No | Own bot only |
+| Price | Free, MIT | Subscription | Subscription |
+
+Pick JobSearchOS if you want an AI agent to do the search and the paperwork but keep the final decision, and you are fine running one container.
+
+## FAQ
+
+**How do I use Claude to search for jobs?**
+Run `jso mcp` and add it to Claude Desktop or Claude Code as an MCP server (see [Use it from an agent](#use-it-from-an-agent)). Then ask Claude to review today's shortlist, tailor resumes for the best fits and prepare applications. It works the same way in Cursor, Codex CLI and other MCP clients that run local servers.
+
+**Is there a free, open-source alternative to paid job trackers and AI job search tools?**
+Yes. JobSearchOS is MIT-licensed and self-hosted. It covers job discovery, fit scoring, resume tailoring, an application pipeline, follow-ups, interview prep and offer comparison in one app.
+
+**Does it apply to jobs automatically?**
+No. It fills in Greenhouse, Lever, Ashby and Workable application forms, and you review and press submit. Mass auto-apply gets accounts flagged and wastes recruiters' time.
+
+**Which job boards does it search?**
+28 sources, including remote-job boards, regional boards and company career pages on Greenhouse, Lever, Ashby and Workable. You choose them in `config/trawl.yaml`; the collectors live in [jobtrawl](https://github.com/agentfirsthq/jobtrawl).
+
+**Do I need an OpenAI or Anthropic API key?**
+No. Without a key, jobs are collected and ranked by a heuristic score. With a key for any OpenAI-compatible endpoint, including free models, you also get LLM scoring, tailored documents and interview prep.
+
+**How does it spot ghost jobs?**
+It flags postings that stay open for weeks or get reposted, and marks postings that have closed. Flags are shown, not hidden, so you decide.
+
+**Is my data private?**
+Everything is stored in a local SQLite file. Nothing leaves your machine except requests to job boards and, if you configure one, to your LLM provider.
 
 ## License
 
