@@ -87,7 +87,7 @@ filter:
   # Defaults to English + Russian. Add 'pl', 'de', etc. to widen.
   keep_languages: [en, ru]
   dev_only: true        # drop non-dev roles (designers, QA, sales, HR, legal, etc.)
-  max_age_days: 30      # drop postings older than N days (NULL posted_at falls back to scraped_at, never stale on first run)
+  max_age_days: 90      # drop postings older than N days (NULL posted_at falls back to scraped_at, never stale on first run)
   ai_keywords:
   - ai
   - artificial intelligence
