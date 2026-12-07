@@ -200,6 +200,9 @@ def _thumbnail(data: bytes) -> bytes | None:
                 return None
             small = image.convert("RGBA")
         small.thumbnail((SIZE, SIZE))
+        # A very wide wordmark shrinks to an unreadable stripe in a square tile; the initial reads better.
+        if small.width > 5 * small.height:
+            return None
         # A pale logo drawn for dark pages disappears on the white tile the UI puts behind it.
         if Image.alpha_composite(Image.new("RGBA", small.size, "white"), small).convert("L").getextrema()[0] > 190:
             small = Image.alpha_composite(Image.new("RGBA", small.size, "#222"), small)

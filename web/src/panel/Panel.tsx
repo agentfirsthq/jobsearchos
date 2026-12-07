@@ -202,6 +202,7 @@ export function Panel({ open }: { open: { kind: OpenKind; id: string } }) {
         </div>
 
         <div className="panel-title-line">
+          {open.kind === "company" ? <CompanyAvatar name={title} /> : null}
           <h2>{title}</h2>
           <Score score={score} verdict={verdict} />
         </div>
