@@ -25,13 +25,22 @@ const OBJECTS: ObjectId[] = [
 
 const OPEN_KINDS: OpenKind[] = ["job", "application", "contact", "document", "company"];
 
-function parse(hash: string): Route {
-  const raw = hash.replace(/^#/, "").replace(/^\//, "");
-  if (!raw) return { object: "today", filters: {} };
-  const qIndex = raw.indexOf("?");
-  const path = qIndex >= 0 ? raw.slice(0, qIndex) : raw;
-  const query = new URLSearchParams(qIndex >= 0 ? raw.slice(qIndex + 1) : "");
-  const object = (OBJECTS as string[]).includes(path) ? (path as ObjectId) : "today";
+// The item a list opens by default; any other kind takes an extra path segment.
+const DEFAULT_KIND: Partial<Record<ObjectId, OpenKind>> = {
+  jobs: "job",
+  shortlist: "job",
+  pipeline: "application",
+  companies: "company",
+  people: "contact",
+  documents: "document",
+};
+
+function parse(url: string): Route {
+  const qIndex = url.indexOf("?");
+  const path = (qIndex >= 0 ? url.slice(0, qIndex) : url).replace(/^\/+|\/+$/g, "");
+  const query = new URLSearchParams(qIndex >= 0 ? url.slice(qIndex + 1) : "");
+  const [head = "", ...rest] = path.split("/").map(decodeURIComponent);
+  const object = (OBJECTS as string[]).includes(head) ? (head as ObjectId) : "today";
   const filters: Record<string, string> = {};
   const route: Route = { object, filters };
 
@@ -39,19 +48,14 @@ function parse(hash: string): Route {
   if (view !== null && view !== "" && Number.isFinite(Number(view))) route.view = Number(view);
 
   for (const [key, value] of query.entries()) {
-    if (key === "view" || key === "open" || key === "tab") continue;
+    if (key === "view" || key === "tab") continue;
     filters[key] = value;
   }
 
-  const open = query.get("open");
-  if (open) {
-    const colon = open.indexOf(":");
-    if (colon > 0) {
-      const kind = open.slice(0, colon);
-      if ((OPEN_KINDS as string[]).includes(kind)) {
-        route.open = { kind: kind as OpenKind, id: open.slice(colon + 1) };
-      }
-    }
+  if (rest.length === 1 && DEFAULT_KIND[object]) {
+    route.open = { kind: DEFAULT_KIND[object], id: rest[0] };
+  } else if (rest.length === 2 && (OPEN_KINDS as string[]).includes(rest[0])) {
+    route.open = { kind: rest[0] as OpenKind, id: rest[1] };
   }
 
   const tab = query.get("tab");
@@ -60,13 +64,17 @@ function parse(hash: string): Route {
   return route;
 }
 
+function current(): string {
+  return location.pathname + location.search;
+}
+
 function href(r: Partial<Route>, base?: Route): string {
-  const current = base ?? parse(location.hash);
-  const object = r.object ?? current.object;
-  const view = "view" in r ? r.view : current.view;
-  const filters = r.filters ?? current.filters;
-  const open = "open" in r ? r.open : current.open;
-  const tab = "tab" in r ? r.tab : current.tab;
+  const now = base ?? parse(current());
+  const object = r.object ?? now.object;
+  const view = "view" in r ? r.view : now.view;
+  const filters = r.filters ?? now.filters;
+  const open = "open" in r ? r.open : now.open;
+  const tab = "tab" in r ? r.tab : now.tab;
 
   const query = new URLSearchParams();
   if (view !== undefined) query.set("view", String(view));
@@ -74,36 +82,59 @@ function href(r: Partial<Route>, base?: Route): string {
     if (value === undefined || value === null) continue;
     query.set(key, value);
   }
-  if (open !== undefined) query.set("open", `${open.kind}:${open.id}`);
   if (tab !== undefined) query.set("tab", tab);
 
+  let path = object === "today" && open === undefined ? "/" : `/${object}`;
+  if (open !== undefined) {
+    const id = encodeURIComponent(open.id);
+    path += DEFAULT_KIND[object] === open.kind ? `/${id}` : `/${open.kind}/${id}`;
+  }
   const qs = query.toString();
-  return `#/${object}${qs ? `?${qs}` : ""}`;
+  return `${path}${qs ? `?${qs}` : ""}`;
 }
 
-let lastHash: string | null = null;
-let lastRoute: Route = parse(typeof location === "undefined" ? "" : location.hash);
+// Links from before path routing looked like #/jobs?open=job:<id>.
+function legacyHash(): string | null {
+  if (typeof location === "undefined" || !location.hash.startsWith("#/")) return null;
+  const raw = location.hash.slice(1);
+  const qIndex = raw.indexOf("?");
+  const query = new URLSearchParams(qIndex >= 0 ? raw.slice(qIndex + 1) : "");
+  const open = query.get("open");
+  query.delete("open");
+  const route = parse(`${qIndex >= 0 ? raw.slice(0, qIndex) : raw}?${query}`);
+  const colon = open ? open.indexOf(":") : -1;
+  if (open && colon > 0 && (OPEN_KINDS as string[]).includes(open.slice(0, colon))) {
+    route.open = { kind: open.slice(0, colon) as OpenKind, id: open.slice(colon + 1) };
+  }
+  return href(route, route);
+}
+
+const legacy = legacyHash();
+if (legacy !== null) history.replaceState(null, "", legacy);
+
+let lastUrl: string | null = null;
+let lastRoute: Route = parse(typeof location === "undefined" ? "" : current());
 const listeners = new Set<() => void>();
 
 function emit(): void {
-  lastHash = null;
+  lastUrl = null;
   for (const listener of listeners) listener();
 }
 
 function subscribe(callback: () => void): () => void {
   listeners.add(callback);
-  const onHash = () => emit();
-  window.addEventListener("hashchange", onHash);
+  window.addEventListener("popstate", emit);
   return () => {
     listeners.delete(callback);
-    window.removeEventListener("hashchange", onHash);
+    window.removeEventListener("popstate", emit);
   };
 }
 
 function snapshot(): Route {
-  if (location.hash !== lastHash) {
-    lastHash = location.hash;
-    lastRoute = parse(location.hash);
+  const url = current();
+  if (url !== lastUrl) {
+    lastUrl = url;
+    lastRoute = parse(url);
   }
   return lastRoute;
 }
@@ -114,11 +145,8 @@ export function useRoute(): Route {
 
 export function go(r: Partial<Route>, opts?: { replace?: boolean }): void {
   const target = href(r);
-  if (opts?.replace) {
-    history.replaceState(null, "", target);
-    emit();
-    return;
-  }
-  if (target === location.hash) return;
-  location.hash = target;
+  if (target === current()) return;
+  if (opts?.replace) history.replaceState(null, "", target);
+  else history.pushState(null, "", target);
+  emit();
 }

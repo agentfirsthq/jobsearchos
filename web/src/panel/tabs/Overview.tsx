@@ -3,6 +3,7 @@ import { relative, titleCase } from "../../format";
 import type { Application, CompanyRow, Contact, Job, Match } from "../../types";
 import { Status } from "../../ui/Status";
 import { Icon } from "../../ui/Icon";
+import { Markdown } from "../../ui/Markdown";
 
 export function Overview({ job, match }: { job: Job; match: Match | null }) {
   if (!match) {
@@ -86,19 +87,8 @@ export function Overview({ job, match }: { job: Job; match: Match | null }) {
 }
 
 function Description({ text }: { text: string }) {
-  const paragraphs = text
-    .replace(/\r\n/g, "\n")
-    .split(/\n\s*\n/)
-    .map((item) => item.trim())
-    .filter(Boolean);
-  if (paragraphs.length === 0) return <p className="muted">No description.</p>;
-  return (
-    <div className="description">
-      {paragraphs.map((paragraph, index) => (
-        <p key={`para-${index}`}>{paragraph}</p>
-      ))}
-    </div>
-  );
+  if (!text.trim()) return <p className="muted">No description.</p>;
+  return <Markdown text={text} className="description" />;
 }
 
 export function ContactOverview({ contact }: { contact: Contact }) {
