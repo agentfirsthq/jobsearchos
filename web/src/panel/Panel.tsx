@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useGet } from "../api";
 import { go, useRoute } from "../route";
+import { CompanyAvatar } from "../ui/CompanyAvatar";
 import { ghostLabels, titleCase } from "../format";
 import { loadedList } from "../view/useView";
 import type {
@@ -206,7 +207,12 @@ export function Panel({ open }: { open: { kind: OpenKind; id: string } }) {
         </div>
 
         <div className="panel-meta">
-          {companyName ? <span>{companyName}</span> : null}
+          {companyName ? (
+            <span className="panel-company">
+              <CompanyAvatar name={companyName} />
+              {companyName}
+            </span>
+          ) : null}
           {url ? (
             <a href={url} target="_blank" rel="noreferrer">
               Open posting <Icon name="external" size={12} />

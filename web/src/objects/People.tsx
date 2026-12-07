@@ -5,7 +5,7 @@ import { reloadView } from "../keys";
 import { Chip } from "../ui/Chip";
 import { Icon } from "../ui/Icon";
 import { View } from "../view/View";
-import { initial } from "../view/columns";
+import { CompanyAvatar } from "../ui/CompanyAvatar";
 import type { ObjectDef } from "../view/useView";
 import type { CompanyRow, Contact, Paged } from "../types";
 
@@ -37,7 +37,7 @@ const peopleDef: ObjectDef<Contact> = {
       width: 190,
       render: (row) => (
         <span className="co">
-          <span className="av">{initial(row.company ?? "?")}</span>
+          <CompanyAvatar name={row.company} />
           {row.company ?? "—"}
         </span>
       ),

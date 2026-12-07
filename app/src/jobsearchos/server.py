@@ -20,7 +20,7 @@ import jso_match
 from jso_core.errors import Conflict, InvalidInput, JsoError, NotFound
 from jso_core.llm import llm_configured
 
-from jobsearchos import insights, search, services, tasks, timeline, views
+from jobsearchos import insights, logos, search, services, tasks, timeline, views
 from jobsearchos.adapters import trawl
 from jobsearchos.bootstrap import Ctx, open_ctx, web_dist
 from jobsearchos.config import Config
@@ -41,6 +41,7 @@ class _BodyTooLarge(Exception):
 class _File:
     data: bytes
     content_type: str
+    headers: dict[str, str] | None = None
 
 
 RequestHandler = Callable[
@@ -370,6 +371,13 @@ def _companies(ctx: Ctx, match: re.Match[str], query: dict[str, str], body: dict
     )
 
 
+def _logo(ctx: Ctx, match: re.Match[str], query: dict[str, str], body: dict[str, Any]) -> tuple[int, Any]:
+    data = logos.logo(ctx, _query_str(query, "name") or "")
+    if data is None:
+        raise NotFound("no logo")
+    return 200, _File(data, "image/webp", {"Cache-Control": "max-age=86400"})
+
+
 def _today(ctx: Ctx, match: re.Match[str], query: dict[str, str], body: dict[str, Any]) -> tuple[int, Any]:
     return 200, services.today(ctx)
 
@@ -520,6 +528,7 @@ ROUTES: list[tuple[str, re.Pattern[str], RequestHandler]] = [
     ("PATCH", re.compile(r"/api/contacts/(\d+)"), _update_contact),
     ("DELETE", re.compile(r"/api/contacts/(\d+)"), _delete_contact),
     ("GET", re.compile(r"/api/companies"), _companies),
+    ("GET", re.compile(r"/api/logo"), _logo),
     ("GET", re.compile(r"/api/today"), _today),
     ("GET", re.compile(r"/api/insights"), _insights),
     ("GET", re.compile(r"/api/market"), _market),
@@ -619,7 +628,7 @@ class _Handler(BaseHTTPRequestHandler):
             ctx = _ctx(self.server.cfg)
             status, payload = handler(ctx, found, query, body)
             if isinstance(payload, _File):
-                self._send(status, payload.data, payload.content_type)
+                self._send(status, payload.data, payload.content_type, payload.headers)
             else:
                 self._json(status, payload)
             return

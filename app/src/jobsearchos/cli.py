@@ -16,7 +16,7 @@ from typing import Any
 from jso_core.errors import InvalidInput, JsoError
 from jso_core.llm import LLM, HttpLLM
 
-from jobsearchos import services, tasks
+from jobsearchos import logos, services, tasks
 from jobsearchos.adapters import trawl
 from jobsearchos.bootstrap import Ctx, init_project, open_ctx
 from jobsearchos.config import load_config
@@ -127,6 +127,12 @@ def _parser() -> argparse.ArgumentParser:
     match_tailor.add_argument("--kind", choices=("resume", "cover_letter"), default="resume")
     match_tailor.add_argument("--open", action="store_true", dest="open_pdf")
     match_tailor.set_defaults(handler=_cmd_match_tailor)
+
+    company_group = sub.add_parser("company", help="company data")
+    company_sub = company_group.add_subparsers(dest="company_command")
+    company_logos = company_sub.add_parser("logos", help="fetch missing company logos")
+    company_logos.add_argument("--limit", type=int, default=None)
+    company_logos.set_defaults(handler=_cmd_company_logos)
 
     hunt_group = sub.add_parser("hunt", help="track applications")
     hunt_sub = hunt_group.add_subparsers(dest="hunt_command", required=True)
@@ -283,6 +289,14 @@ def _cmd_trawl_search(args: argparse.Namespace) -> dict:
 def _cmd_trawl_health(args: argparse.Namespace) -> dict:
     with _context(args) as ctx:
         return trawl.health(ctx.conn)
+
+
+# company
+
+
+def _cmd_company_logos(args: argparse.Namespace) -> dict:
+    with _context(args) as ctx:
+        return logos.fetch_logos(ctx, limit=args.limit, progress=lambda line: print(line, file=sys.stderr, flush=True))
 
 
 # match

@@ -59,6 +59,9 @@ CREATE TABLE companies (
   enriched_at TEXT NOT NULL
 );
 """,
+    """
+CREATE TABLE company_logos (key TEXT PRIMARY KEY, data BLOB, source TEXT, fetched_at TEXT NOT NULL);
+""",
 ]
 
 _PROFILE_FILES = ("profile.md", "resume.md", "profile.yaml")

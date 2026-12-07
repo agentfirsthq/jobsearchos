@@ -1195,6 +1195,18 @@ kbd {
   min-width: 0;
 }
 
+.av-logo {
+  object-fit: contain;
+  /* Many logos are dark on transparent and vanish on the dark theme. */
+  background: #fff !important;
+}
+
+.panel-company {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
 .av {
   display: inline-grid;
   place-items: center;

@@ -3,7 +3,7 @@ import { invalidate, send } from "../api";
 import { relative, shortDate } from "../format";
 import { Status } from "../ui/Status";
 import { View } from "../view/View";
-import { initial } from "../view/columns";
+import { CompanyAvatar } from "../ui/CompanyAvatar";
 import type { ObjectDef } from "../view/useView";
 import type { Application, AppStatus } from "../types";
 
@@ -34,7 +34,7 @@ const pipelineDef: ObjectDef<Application> = {
       width: 170,
       render: (row) => (
         <span className="co">
-          <span className="av">{initial(row.company ?? "?")}</span>
+          <CompanyAvatar name={row.company} />
           {row.company ?? "—"}
         </span>
       ),

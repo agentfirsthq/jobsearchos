@@ -6,7 +6,8 @@ import { Chip } from "../ui/Chip";
 import { Status } from "../ui/Status";
 import { VERDICT_LABEL, VERDICT_TONE } from "../ui/Score";
 import { View } from "../view/View";
-import { initial, scoreTone } from "../view/columns";
+import { CompanyAvatar } from "../ui/CompanyAvatar";
+import { scoreTone } from "../view/columns";
 import type { ObjectDef } from "../view/useView";
 import type { JobRow } from "../types";
 
@@ -82,7 +83,7 @@ const jobsDef: ObjectDef<JobRow> = {
       width: 170,
       render: (row) => (
         <span className="co">
-          <span className="av">{initial(row.company ?? "?")}</span>
+          <CompanyAvatar name={row.company} />
           {row.company ?? "—"}
         </span>
       ),

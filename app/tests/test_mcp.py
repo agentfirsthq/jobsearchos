@@ -2,14 +2,19 @@
 
 from __future__ import annotations
 
+import io
 import json
 from pathlib import Path
 
+import httpx
+from jobsearchos import logos
+from jobsearchos.bootstrap import open_ctx
 from jobsearchos.config import Config, DigestCfg, HuntCfg, MatchCfg, ServerCfg, TrawlCfg
 from jobsearchos.mcp_server import build_tools
 from jobtrawl.models import NormalizedJob
 from jobtrawl.store import Store
 from jso_core.mcp import handle
+from PIL import Image
 
 EXPECTED = {
     "trawl_search",
@@ -196,3 +201,40 @@ def test_company_facts(tmp_path: Path) -> None:
     assert saved["sources"] == {"hq": "https://acme.example/about"}
     assert _call(tools, "os_company_get", {"name": "Acme"})["info"]["hq"] == "Berlin"
     assert _call(tools, "os_company_queue", {})["items"] == []
+
+
+def _png() -> bytes:
+    out = io.BytesIO()
+    Image.new("RGB", (400, 200), "red").save(out, "PNG")
+    return out.getvalue()
+
+
+def test_fetch_logos_stores_thumbnail_once(tmp_path: Path, monkeypatch) -> None:
+    _write_profile(tmp_path)
+    _seed_jobs(tmp_path)
+    monkeypatch.setattr(logos, "_is_public", lambda url: True)
+    posting = {"@type": "JobPosting", "hiringOrganization": {"name": "Acme", "logo": "/logo.png"}}
+    asked: list[str] = []
+
+    def reply(request: httpx.Request) -> httpx.Response:
+        asked.append(request.url.path)
+        if request.url.path == "/logo.png":
+            return httpx.Response(200, content=_png())
+        return httpx.Response(200, text=f'<script type="application/ld+json">{json.dumps(posting)}</script>')
+
+    ctx = open_ctx(_config(tmp_path), actor="you")
+    client = httpx.Client(transport=httpx.MockTransport(reply))
+    try:
+        assert logos.fetch_logos(ctx, client=client, pause=0) == {"saved": 1, "missing": 0, "retry_later": 0}
+        stored = Image.open(io.BytesIO(logos.logo(ctx, " ACME ")))
+        assert (stored.format, stored.size) == ("WEBP", (64, 32))
+        assert logos.fetch_logos(ctx, client=client, pause=0)["saved"] == 0
+        assert asked == ["/a1", "/logo.png"]
+    finally:
+        ctx.conn.close()
+
+
+def test_private_addresses_are_not_fetched() -> None:
+    assert not logos._is_public("http://127.0.0.1:8790/api/today")
+    assert not logos._is_public("http://192.168.1.1/logo.png")
+    assert not logos._is_public("file:///etc/passwd")

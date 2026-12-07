@@ -2,7 +2,7 @@ import { relative, titleCase } from "../format";
 import { Chip } from "../ui/Chip";
 import { statusLabel, statusTones } from "../ui/Status";
 import { View } from "../view/View";
-import { initial } from "../view/columns";
+import { CompanyAvatar } from "../ui/CompanyAvatar";
 import type { ObjectDef } from "../view/useView";
 import type { AppStatus, CompanyRow } from "../types";
 
@@ -52,7 +52,7 @@ const companiesDef: ObjectDef<CompanyRow> = {
       sort: "name",
       render: (row) => (
         <span className="co">
-          <span className="av">{initial(row.name)}</span>
+          <CompanyAvatar name={row.name} />
           <span className="cell-strong">{row.name}</span>
         </span>
       ),
