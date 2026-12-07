@@ -200,6 +200,9 @@ def _thumbnail(data: bytes) -> bytes | None:
                 return None
             small = image.convert("RGBA")
         small.thumbnail((SIZE, SIZE))
+        # A pale logo drawn for dark pages disappears on the white tile the UI puts behind it.
+        if Image.alpha_composite(Image.new("RGBA", small.size, "white"), small).convert("L").getextrema()[0] > 190:
+            small = Image.alpha_composite(Image.new("RGBA", small.size, "#222"), small)
         out = io.BytesIO()
         small.save(out, "WEBP", quality=80)
     except (OSError, ValueError, Image.DecompressionBombError):

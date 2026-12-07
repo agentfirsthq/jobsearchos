@@ -238,3 +238,12 @@ def test_private_addresses_are_not_fetched() -> None:
     assert not logos._is_public("http://127.0.0.1:8790/api/today")
     assert not logos._is_public("http://192.168.1.1/logo.png")
     assert not logos._is_public("file:///etc/passwd")
+
+
+def test_pale_logo_gets_a_dark_background() -> None:
+    out = io.BytesIO()
+    image = Image.new("RGBA", (64, 64), (0, 0, 0, 0))
+    image.paste((230, 230, 230, 255), (16, 16, 48, 48))
+    image.save(out, "PNG")
+    stored = Image.open(io.BytesIO(logos._thumbnail(out.getvalue()))).convert("L")
+    assert stored.getpixel((0, 0)) < 60 < 190 < stored.getpixel((32, 32))
