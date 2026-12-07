@@ -1,4 +1,4 @@
-"""Command-menu search and the derived companies list."""
+"""Command-menu search, the derived companies list and researched company facts."""
 
 from __future__ import annotations
 
@@ -6,6 +6,7 @@ from collections import Counter
 
 import jso_hunt
 from jso_core import db
+from jso_core.clock import now
 from jso_core.errors import InvalidInput
 
 from jobsearchos.adapters import trawl
@@ -22,6 +23,7 @@ _STATUS_ORDER = (
     "withdrawn",
     "ghosted",
 )
+COMPANY_FIELDS = ("website", "size", "funding", "hq", "linkedin", "summary")
 
 
 def search(ctx, q: str, *, per_type: int = 5) -> dict:
@@ -101,6 +103,7 @@ def companies(ctx, *, filter: str | None = None, q: str = "", limit: int = 200, 
                 item["spellings"][found["spelling"]] += 1
             item["last"] = _newest(item["last"], found["last"])
 
+    researched = {found.pop("key"): found for found in db.rows(ctx.conn.execute("SELECT * FROM companies"))}
     items: list[dict] = []
     for key, item in info.items():
         name = item["spellings"].most_common(1)[0][0] if item["spellings"] else key
@@ -118,11 +121,58 @@ def companies(ctx, *, filter: str | None = None, q: str = "", limit: int = 200, 
                 "applications": applications,
                 "contacts": item["contacts"],
                 "last_activity": item["last"],
+                "info": researched.get(key),
             }
         )
 
     items.sort(key=lambda entry: entry["name"].casefold())
     return {"total": len(items), "items": items[offset : offset + limit]}
+
+
+def company_info(ctx, name: str) -> dict | None:
+    found = db.row(ctx.conn.execute("SELECT * FROM companies WHERE key = ?", (_key(name),)))
+    if found is not None:
+        del found["key"]
+    return found
+
+
+def save_company(ctx, name: str, facts: dict[str, str], sources: dict[str, str]) -> dict:
+    """Replace what is known about a company. Every fact needs the URL it was read from."""
+    if not _key(name):
+        raise InvalidInput("name is required")
+    facts = {field: value.strip() for field, value in facts.items() if value and value.strip()}
+    unknown = sorted(set(facts) - set(COMPANY_FIELDS))
+    if unknown:
+        raise InvalidInput(f"unknown company fields: {', '.join(unknown)}")
+    sources = {field: str(url).strip() for field, url in sources.items() if field in facts}
+    unsourced = sorted(field for field in facts if not _is_url(sources.get(field, "")))
+    if unsourced:
+        raise InvalidInput(f"sources needs an http(s) URL for: {', '.join(unsourced)}")
+    for field in ("website", "linkedin"):
+        if field in facts and not _is_url(facts[field]):
+            raise InvalidInput(f"{field} must be an http(s) URL")
+    values = (_key(name), name.strip(), *(facts.get(field) for field in COMPANY_FIELDS), db.dumps(sources), now())
+    ctx.conn.execute(f"INSERT OR REPLACE INTO companies VALUES ({', '.join('?' * len(values))})", values)
+    return company_info(ctx, name)
+
+
+def company_queue(ctx, *, limit: int = 20) -> dict:
+    """Companies not researched yet: ones you applied to or shortlisted first, then by open jobs."""
+    shortlisted = {
+        _key(found["company"])
+        for found in db.rows(ctx.conn.execute("SELECT company FROM matches WHERE verdict = 'shortlist'"))
+        if found["company"]
+    }
+    pending = [item for item in companies(ctx, limit=100_000)["items"] if item["info"] is None]
+    pending.sort(key=lambda item: (not (item["applications"] or _key(item["name"]) in shortlisted), -item["open_jobs"]))
+    return {
+        "total": len(pending),
+        "items": [{"name": item["name"], "open_jobs": item["open_jobs"]} for item in pending[:limit]],
+    }
+
+
+def _is_url(value: str) -> bool:
+    return value.startswith(("http://", "https://")) and " " not in value
 
 
 def _search_jobs(ctx, q: str, per_type: int) -> list[dict]:

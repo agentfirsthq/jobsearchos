@@ -1,6 +1,6 @@
 import { go } from "../../route";
 import { relative, titleCase } from "../../format";
-import type { Application, CompanyRow, Contact, Job, Match } from "../../types";
+import type { Application, CompanyInfo, CompanyRow, Contact, Job, Match } from "../../types";
 import { Status } from "../../ui/Status";
 import { Icon } from "../../ui/Icon";
 import { Markdown } from "../../ui/Markdown";
@@ -180,6 +180,8 @@ export function CompanyOverview({
         </div>
       ) : null}
 
+      {company?.info ? <CompanyFacts info={company.info} /> : null}
+
       <section>
         <h3 className="sec-title">Applications</h3>
         {applications.length > 0 ? (
@@ -227,5 +229,57 @@ export function CompanyOverview({
         )}
       </section>
     </div>
+  );
+}
+
+const FACTS = [
+  ["website", "Website"],
+  ["size", "Size"],
+  ["funding", "Funding"],
+  ["hq", "HQ"],
+  ["linkedin", "LinkedIn"],
+] as const;
+
+function CompanyFacts({ info }: { info: CompanyInfo }) {
+  return (
+    <section>
+      <h3 className="sec-title">About</h3>
+      {info.summary ? (
+        <p>
+          {info.summary} <Source url={info.sources.summary} />
+        </p>
+      ) : null}
+      <div className="fields">
+        {FACTS.map(([field, label]) => {
+          const value = info[field];
+          if (!value) return null;
+          return (
+            <div className="fields-row" key={field}>
+              <span className="k">{label}</span>
+              <span>
+                {field === "website" || field === "linkedin" ? (
+                  <a href={value} target="_blank" rel="noreferrer">
+                    {value.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")}
+                  </a>
+                ) : (
+                  value
+                )}{" "}
+                <Source url={info.sources[field]} />
+              </span>
+            </div>
+          );
+        })}
+      </div>
+      <p className="muted">Researched {relative(info.enriched_at)}</p>
+    </section>
+  );
+}
+
+function Source({ url }: { url?: string }) {
+  if (!url) return null;
+  return (
+    <a className="muted" href={url} target="_blank" rel="noreferrer" title={url}>
+      source <Icon name="external" size={12} />
+    </a>
   );
 }

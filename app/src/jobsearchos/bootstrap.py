@@ -45,6 +45,20 @@ CREATE TABLE tasks (
 CREATE INDEX tasks_status ON tasks(status, id);
 CREATE TABLE kv (key TEXT PRIMARY KEY, value TEXT NOT NULL);
 """,
+    """
+CREATE TABLE companies (
+  key TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  website TEXT,
+  size TEXT,
+  funding TEXT,
+  hq TEXT,
+  linkedin TEXT,
+  summary TEXT,
+  sources_json TEXT NOT NULL DEFAULT '{}',
+  enriched_at TEXT NOT NULL
+);
+""",
 ]
 
 _PROFILE_FILES = ("profile.md", "resume.md", "profile.yaml")

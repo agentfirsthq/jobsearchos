@@ -234,7 +234,48 @@ def _os_tools(ctx: Ctx) -> list[Tool]:
     def os_agent_activity(days: int = 14) -> dict[str, Any]:
         return insights.agent_activity(ctx, days)
 
+    def os_company_queue(limit: int = 20) -> dict[str, Any]:
+        return search.company_queue(ctx, limit=max(0, min(limit, 100)))
+
+    def os_company_get(name: str) -> dict[str, Any]:
+        return {"name": name, "info": search.company_info(ctx, name)}
+
+    def os_company_save(name: str, sources: dict[str, str], **facts: str) -> dict[str, Any]:
+        return search.save_company(ctx, name, facts, sources)
+
     return [
+        Tool(
+            name="os_company_queue",
+            description=(
+                "Companies with no researched facts yet, in the order to research them: applied or "
+                "shortlisted first, then by open jobs."
+            ),
+            props={"limit": INT},
+            fn=os_company_queue,
+        ),
+        Tool(
+            name="os_company_get",
+            description="Researched facts and their source URLs for one company; info is null when none are saved.",
+            props={"name": STR},
+            fn=os_company_get,
+            required=("name",),
+        ),
+        Tool(
+            name="os_company_save",
+            description=(
+                "Save researched facts about a company, replacing earlier ones. size: headcount, e.g. "
+                "'200-500'. funding: stage and amount, e.g. 'Series C, $120M'. hq: city, country. summary: "
+                "one or two sentences. sources maps every field you send to the URL of the page that "
+                "states it; leave out what you could not verify."
+            ),
+            props={
+                "name": STR,
+                **{field: STR for field in search.COMPANY_FIELDS},
+                "sources": {"type": "object", "additionalProperties": STR},
+            },
+            fn=os_company_save,
+            required=("name", "sources"),
+        ),
         Tool(
             name="os_today",
             description=(

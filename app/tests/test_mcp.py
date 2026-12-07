@@ -38,6 +38,9 @@ EXPECTED = {
     "os_market",
     "os_insights",
     "os_agent_activity",
+    "os_company_queue",
+    "os_company_get",
+    "os_company_save",
 }
 
 
@@ -118,7 +121,7 @@ def test_tools_list_matches_spec(tmp_path: Path) -> None:
     )
     assert reply is not None
     names = [tool["name"] for tool in reply["result"]["tools"]]
-    assert len(EXPECTED) == 26
+    assert len(EXPECTED) == 29
     assert len(names) == len(set(names)) == len(EXPECTED)
     assert set(names) == EXPECTED
 
@@ -168,3 +171,28 @@ def test_os_group(tmp_path: Path) -> None:
     assert "about_md" in profile
     full = _call(tools, "os_profile", {"include_resume": True})
     assert full["resume_md"].startswith("# Resume")
+
+
+def test_company_facts(tmp_path: Path) -> None:
+    tools, _ = _tools(tmp_path)
+    assert _call(tools, "os_company_queue", {})["items"] == [{"name": "Acme", "open_jobs": 1}]
+    unsourced = handle(
+        tools,
+        {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "method": "tools/call",
+            "params": {"name": "os_company_save", "arguments": {"name": "Acme", "hq": "Berlin", "sources": {}}},
+        },
+        server_name="jobsearchos",
+        server_version="0.1.0",
+    )
+    assert unsourced is not None and unsourced["result"]["isError"]
+    saved = _call(
+        tools,
+        "os_company_save",
+        {"name": " ACME ", "hq": "Berlin", "sources": {"hq": "https://acme.example/about"}},
+    )
+    assert saved["sources"] == {"hq": "https://acme.example/about"}
+    assert _call(tools, "os_company_get", {"name": "Acme"})["info"]["hq"] == "Berlin"
+    assert _call(tools, "os_company_queue", {})["items"] == []

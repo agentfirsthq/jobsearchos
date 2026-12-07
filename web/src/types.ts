@@ -293,6 +293,18 @@ export interface CompanyRow {
   applications: Record<string, number>;
   contacts: number;
   last_activity: string | null;
+  info: CompanyInfo | null;
+}
+
+export interface CompanyInfo {
+  website: string | null;
+  size: string | null;
+  funding: string | null;
+  hq: string | null;
+  linkedin: string | null;
+  summary: string | null;
+  sources: Record<string, string>;
+  enriched_at: string;
 }
 
 export interface SearchItem {
