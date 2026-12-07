@@ -67,7 +67,6 @@ const GHOST_LABELS: Record<string, string> = {
   closed: "posting closed",
   reposted: "reposted",
   long_open: "open for a long time",
-  no_salary: "no salary listed",
 };
 
 export function ghostLabels(codes: string[]): string {

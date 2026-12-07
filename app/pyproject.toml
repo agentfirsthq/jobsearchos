@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "Self-hosted job search you can hand to an AI agent: find, match, apply, track."
 license = "MIT"
 requires-python = ">=3.13"
-dependencies = ["jso-core", "jso-match", "jso-hunt", "jobtrawl @ git+https://github.com/agentfirsthq/jobtrawl@37f5f0370a95843d9f2bbf8c48a0a1051ca42c4d"]
+dependencies = ["jso-core", "jso-match", "jso-hunt", "jobtrawl @ git+https://github.com/agentfirsthq/jobtrawl@5bd32aac478fb08d0d6c713758dc9f4d2e08a540"]
 
 [project.scripts]
 jso = "jobsearchos.cli:main"
