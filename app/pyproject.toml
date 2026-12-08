@@ -8,7 +8,7 @@ dependencies = [
     "jso-core",
     "jso-match",
     "jso-hunt",
-    "jobtrawl @ git+https://github.com/agentfirsthq/jobtrawl@9d2bc86d6d685bba7c34fbabbc6327c62d0c8884",
+    "jobtrawl @ git+https://github.com/agentfirsthq/jobtrawl@966985a506d17028c382e3301f1d4a321ef99d63",
     "pillow>=11",
 ]
 
